@@ -27,7 +27,6 @@ const MIME = {
 function createPagesServer(docs) {
   return http.createServer((req, res) => {
     const url = req.url.split('?')[0];
-    res.setHeader('Access-Control-Allow-Origin', '*'); // as GitHub Pages does
 
     if (BUILDS[url]) {
       // Without an Elements checkout the script is empty; core works alone
@@ -39,6 +38,7 @@ function createPagesServer(docs) {
     const { status, file, location } = resolvePagesPath(docs, url);
     if (location) { res.writeHead(status, { Location: location }); res.end(); return; }
     if (!file) { res.writeHead(status); res.end(); return; }
+    if (status === 200) res.setHeader('Access-Control-Allow-Origin', '*'); // as GitHub Pages does
 
     let body = fs.readFileSync(file);
     const ext = path.extname(file);

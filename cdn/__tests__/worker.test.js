@@ -7,6 +7,7 @@ import { bodyOf, createCdn, table } from "./support.js";
 const IMMUTABLE = "public, max-age=31536000, immutable";
 const MOVING = "public, max-age=300";
 const CORE = "no-js-dev/nojs";
+const ELEMENTS = "no-js-dev/nojs-elements";
 const JS = "application/javascript; charset=utf-8";
 const JSON_TYPE = "application/json; charset=utf-8";
 
@@ -49,6 +50,18 @@ describe("cdn worker: URLs", () => {
     ["/no.js", CORE, "1.12.0", "no.js", MOVING],
     ["/no.js.map", CORE, "1.12.0", "no.js.map", MOVING],
     ["/", CORE, "1.12.0", "no.js", MOVING],
+    ["/1.10.0/elements.js", ELEMENTS, "1.10.0", "nojs-elements.js", IMMUTABLE],
+    ["/1.10.0/elements.js.map", ELEMENTS, "1.10.0", "nojs-elements.js.map", IMMUTABLE],
+    ["/1.10.0/nojs-elements.js.map", ELEMENTS, "1.10.0", "nojs-elements.js.map", IMMUTABLE],
+    ["/1.10/elements.js", ELEMENTS, "1.10.0", "nojs-elements.js", MOVING],
+    ["/1/elements.js", ELEMENTS, "1.11.0", "nojs-elements.js", MOVING],
+    ["/latest/elements.js", ELEMENTS, "1.11.0", "nojs-elements.js", MOVING],
+    ["/latest/nojs-elements.js.map", ELEMENTS, "1.11.0", "nojs-elements.js.map", MOVING],
+    ["/elements.js", ELEMENTS, "1.11.0", "nojs-elements.js", MOVING],
+    ["/elements", ELEMENTS, "1.11.0", "nojs-elements.js", MOVING],
+    ["/nojs-elements.js.map", ELEMENTS, "1.11.0", "nojs-elements.js.map", MOVING],
+    ["/elements/", ELEMENTS, "1.11.0", "nojs-elements.js", MOVING],
+    ["/elements/nojs-elements.js.map", ELEMENTS, "1.11.0", "nojs-elements.js.map", MOVING],
   ])("%s", async (path, repo, version, file, cacheControl) => {
     const response = await cdn.get(path);
     expect(response.status).toBe(200);

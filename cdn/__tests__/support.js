@@ -9,6 +9,7 @@ import { buildPackageTable } from "../scripts/table.js";
 
 export const TAGS = {
   nojs: ["v1.9.0", "v1.10.0", "v1.9.1", "v1.12.0", "v1.11.0", "v1.8.0", "v9.0.0-beta.1"],
+  "nojs-elements": ["v1.10.0", "v1.11.0"],
 };
 const WITHOUT_DIST = new Set(["v1.8.0"]);
 

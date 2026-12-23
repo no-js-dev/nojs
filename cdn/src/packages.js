@@ -6,6 +6,7 @@
 // ("latest", "1", "1.23"), so the root can stay on 1.x after 2.0 ships
 // while /latest/ moves on.
 export const CORE_ROOT = "latest";
+export const ELEMENTS_ROOT = "latest";
 
 // repo       GitHub repository; its v* tags are the only source of versions
 // dir        directory of the files inside a tag
@@ -22,6 +23,23 @@ export const PACKAGES = {
     },
     rootPaths: {
       "/": "no.js",
+    },
+  },
+  "nojs-elements": {
+    repo: "no-js-dev/nojs-elements",
+    dir: "dist/iife",
+    root: ELEMENTS_ROOT,
+    names: {
+      "elements.js": "nojs-elements.js",
+      "elements.js.map": "nojs-elements.js.map",
+      // The bundle ends in "sourceMappingURL=nojs-elements.js.map", which
+      // browsers resolve against the script URL.
+      "nojs-elements.js.map": "nojs-elements.js.map",
+    },
+    rootPaths: {
+      "/elements": "nojs-elements.js",
+      "/elements/": "nojs-elements.js",
+      "/elements/nojs-elements.js.map": "nojs-elements.js.map",
     },
   },
 };

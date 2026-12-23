@@ -4,23 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-Static HTML/CSS documentation site for the NoJS framework. No build step, no bundler, no package manager — just plain `.html` files and one shared `style.css`. Designed to be opened directly in a browser or served from any static host.
+Static HTML/CSS documentation site for the NoJS framework. No bundler — plain `.html` files and one shared `style.css`. GitHub Pages publishes this folder from `main` as is, without running anything, so generated files are committed (see [Generated Pages](#generated-pages)).
 
 ## Development
 
 ```bash
-# Serve locally (any static server works)
-npx serve .              # or python3 -m http.server 8000
-open index.html          # or just open files directly in a browser
+# From the repository root
+npm start                # http://localhost:3999, same path rules as GitHub Pages (PORT to change)
+npm run docs:build       # regenerate the page files after editing index.html, a template or EN locales
+npm run docs:check       # fail if a page file is stale (also part of npm test)
+npx playwright test --config e2e/playwright.config.ts site-pages   # every route, as GitHub Pages serves it
 ```
 
-There are no tests, no linting, and no CI. Changes are verified visually in a browser. After editing, open the affected page and check both desktop and mobile (≤600px) viewports.
+Changes are also verified visually in a browser. After editing, open the affected page and check both desktop and mobile (≤600px) viewports.
 
 ## Architecture
 
 ### Architecture
 
-Single-page application (SPA) powered by NoJS's `route-view` directive with file-based routing. Two entry points (`index.html` and `404.html`) share the same layout shell and load page content from `templates/*.tpl` files.
+Single-page application (SPA) powered by NoJS's `route-view` directive with file-based routing. `index.html` is the shell; page content comes from `templates/*.tpl` files. Every other HTML page is generated from those two (see [Generated Pages](#generated-pages)).
 
 | Route | Template | Purpose |
 |-------|----------|---------|
@@ -31,9 +33,25 @@ Single-page application (SPA) powered by NoJS's `route-view` directive with file
 | `/faq` | `templates/faq.tpl` | Accordion-style Q&A |
 | `/playground` | `templates/playground.tpl` | Split-pane code editor with live preview |
 
+### Generated Pages
+
+`scripts/site-pages.mjs` renders every route with core (`dist/iife/no.js`) in jsdom and writes:
+
+| File | Content |
+|------|---------|
+| `<route>.html` (`faq.html`, `docs/loops.html`) | The shell with the route's title, description, canonical, Open Graph and Twitter tags, and its English text |
+| `index.html` | The same, in place: edit it freely, except the head values above, the English text of `t="shell.*"` elements and the block between `page:start` and `page:end` |
+| `404.html` | The shell with `noindex`; loads the app for unknown paths |
+| `sitemap.xml` | Every route, plus `llms*.txt` |
+
+- **Never edit a generated file.** Edit `index.html`, the template or the EN locale, run `npm run docs:build` and commit the result. A change to core that changes what the pages render needs it too, after `npm run build`.
+- **Routes** are the templates in the `route-view` folders. A template loaded with `<template src>` (`docs/sidebar.tpl`) is a partial, not a page.
+- **Static text** (`.static-page` in the `route-view`) is plain HTML without directives, for clients that run no JavaScript. While core starts it is not displayed (`html.booting`), and the router replaces it before the boot curtain lifts. If core cannot load, it is what the visitor sees.
+- URLs have no trailing slash: GitHub Pages serves `faq.html` at `/faq`. `docs.html` answers `/docs` next to the `docs/` folder.
+
 ### Shared Layout Pattern
 
-Both `index.html` and `404.html` follow the same DOM skeleton:
+Every page has the same DOM skeleton:
 
 ```
 <div class="layout-container">
@@ -53,7 +71,7 @@ The `route-view` element uses `src="templates/"` and `route-index="home"` for fi
 
 Minimal — only vanilla `<script>` blocks at the end of `<body>` in the entry HTML files:
 
-- **index.html / 404.html**: Playground engine lazy-loader, hero editor init, diamond animation delay shuffler, TOC builder + scrollspy, sticky nav scroll handler, custom `highlight` directive registration
+- **index.html**: Playground engine lazy-loader, hero editor init, diamond animation delay shuffler, TOC builder + scrollspy, sticky nav scroll handler, custom `highlight` directive registration
 - **playground/engine.js**: Full playground engine (syntax highlighting, file management, preview iframe)
 - **playground/editor.js**: Reusable lightweight code editor component
 
@@ -90,4 +108,8 @@ Major CSS features:
 - Syntax highlighting in code blocks uses manual `<span>` classes: `.hl-tag`, `.hl-attr`, `.hl-str`, `.hl-cmt`, `.hl-kw`, `.hl-fn`, `.hl-num`, `.hl-op`, `.hl-prop`, `.hl-sel` (docs pages). The landing page hero editor uses a legacy set: `.tok-tag`, `.tok-attr`, `.tok-str`, `.tok-punc`, `.tok-mustache`
 - SVG icons are inlined, not loaded from an icon library
 - No `<div>` soup — semantic elements (`<nav>`, `<main>`, `<header>`, `<footer>`, `<article>`, `<section>`, `<details>`) are used throughout
-- When adding a new page: create a new `templates/<name>.tpl` file — file-based routing resolves it automatically. Add a nav link with `route="/<name>"` and i18n keys to the shell locale files
+- When adding a new page:
+  1. Create `templates/<name>.tpl` (or `templates/docs/<name>.tpl`) — file-based routing resolves it automatically
+  2. Start it with `<div hidden page-title="…" page-description="…"></div>`, with `$i18n.t()` keys present in all 5 locales. Both must be unique; the canonical link is set by the shell
+  3. Add a nav link with `href="/<name>"` and `route="/<name>"` and its i18n key in the shell locale files
+  4. Run `npm run docs:build` and commit the generated `<name>.html` and `sitemap.xml`

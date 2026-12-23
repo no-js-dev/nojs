@@ -24,7 +24,7 @@ node .claude/skills/verify-nojs/scripts/verify.mjs launch --port 4312 --build
 - Ready means usable: the helper polls until `/__local__/no.js` returns 200 and contains `version:"<package.json version>"` and a fixture page returns 200. It then prints `READY http://127.0.0.1:4311 pid=<pid> nojs=<version> sha=<git sha> log=...`. No `READY` line within 15 s means a failed launch: it prints the server log tail and exits 1.
 - `--build` runs `node build.js` first. Use it whenever `src/` changed: fixtures and the docs site load `dist/iife/no.js`, not `src/`. The build rewrites tracked files (`dist/iife/no.js`, `.map`, `dist/compiler/compiler.mjs`); on a clean checkout of `main` it produces no diff. `launch` prints `WARN dist/iife/no.js is older than src/` when you forgot.
 - Use a port in 4301-4399. `launch` refuses a port another process holds and refuses to start twice on the same port.
-- Do not use `npm start` for verification: `docs/dev-server.js` hardcodes port 3999 (the repo CLAUDE.md still says 3000), so two instances cannot run side by side.
+- Do not use `npm start` for verification: it serves only `docs/`, not the e2e fixtures.
 
 ## Doctor
 

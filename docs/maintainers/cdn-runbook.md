@@ -30,7 +30,7 @@ Sources: [limits](https://developers.cloudflare.com/workers/platform/limits/),
 
 ## 1. First deploy, to workers.dev
 
-This does not touch `cdn.no-js.dev`.
+Nothing changes for users until section 4.
 
 1. Create the Cloudflare account, or choose one, and set its `workers.dev`
    subdomain.
@@ -83,6 +83,12 @@ cached, only the internal one is.
 Last, open a local page with the workers.dev URL in its `<script>` tag, once
 without attributes and once with an exact version, `integrity` and
 `crossorigin="anonymous"`.
+
+When all of this passes, create the **repository** variable `CDN_ENABLED` with
+the value `true` (Settings → Secrets and variables → Actions → Variables; a
+variable of the `cdn` environment has no effect). From then on, each `v*` tag
+runs the workflow. Until then a tag's run shows as skipped, and only a manual run
+deploys.
 
 ## 3. Choose how the host reaches the Worker
 
@@ -229,10 +235,10 @@ Turn off Browser Integrity Check for this host here too.
 
 ## 6. Releases
 
-Each `v*` tag of this repository runs the **CDN** workflow. It builds the table
-from the tags of core and Elements, waits up to 20 minutes for jsDelivr,
-compares every file with its tag, runs the tests, waits for your approval,
-deploys and checks the public URLs.
+While `CDN_ENABLED` is `true`, each `v*` tag of this repository runs the **CDN**
+workflow. It builds the table from the tags of core and Elements, waits up to 20
+minutes for jsDelivr, compares every file with its tag, runs the tests, waits
+for your approval, deploys and checks the public URLs.
 
 - **Elements:** run the workflow by hand after you tag it. A core tag deploys the
   Elements tags that exist at that moment.

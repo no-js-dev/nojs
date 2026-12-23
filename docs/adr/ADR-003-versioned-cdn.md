@@ -74,7 +74,8 @@ is no second origin.
 - An exact version can be pinned with SRI. SRI on an alias breaks at the next
   release and must not be documented.
 - Users stop receiving unreleased `dist/` changes from `main`.
-- A release is not on the CDN until the deploy workflow has run. An Elements
+- A release is not on the CDN until the deploy workflow has run. Tags start it
+  only while the repository variable `CDN_ENABLED` is `true`. An Elements
   release needs a manual run of the workflow in this repository.
 - A published tag must never move. If one did, its digest would no longer match
   jsDelivr and the workflow would stop before deploying.

@@ -21,7 +21,12 @@ env:
 
 jobs:
   verify:
-    if: github.repository == 'no-js-dev/nojs' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    # A tag runs this only after the owner has set the repository variable
+    # CDN_ENABLED to "true"; until then the run shows as skipped.
+    if: >-
+      github.repository == 'no-js-dev/nojs' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) &&
+      (github.event_name == 'workflow_dispatch' || vars.CDN_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

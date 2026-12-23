@@ -1,0 +1,21 @@
+{
+  "name": "nojs-cdn-worker",
+  "private": true,
+  "description": "Cloudflare Worker behind cdn.no-js.dev",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "versions": "node scripts/build-versions.js",
+    "test:browser": "node ../node_modules/@playwright/test/cli.js test --config browser/playwright.config.js",
+    "test:origin": "node scripts/verify-origin.js",
+    "test:live": "node scripts/check-live.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

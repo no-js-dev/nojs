@@ -63,7 +63,7 @@
           <div id="hero-editor-mount"></div>
           <div class="hero-editor-preview-wrap">
             <div class="hero-editor-preview-bar">Preview</div>
-            <iframe id="hero-live-preview" class="hero-editor-preview"></iframe>
+            <iframe id="hero-live-preview" class="hero-editor-preview" sandbox="allow-scripts"></iframe>
           </div>
         </div>
       </div>

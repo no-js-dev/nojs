@@ -100,6 +100,7 @@ docs/                    # Documentation site
 ├── locales/             #   i18n translations (en, es, fr, it, pt)
 ├── playground/          #   Interactive playground
 └── assets/              #   Stylesheets
+cdn/                     # Cloudflare Worker behind cdn.no-js.dev (own package.json)
 ```
 
 ---
@@ -375,6 +376,8 @@ npm run build && npm test && npm run test:e2e
 2. Push the branch, open the release PR and merge it (merge commit).
 3. Tag the merge commit: `git tag vX.Y.Z <merge-commit>`. The `reference-transaction` hook runs `scripts/version.mjs check --tag vX.Y.Z` against that commit's files and refuses the tag on any mismatch.
 4. Push the tag: `git push origin vX.Y.Z`. The `pre-push` hook runs the same check again before the tag leaves your machine.
+
+The tag also starts the **CDN** workflow, which deploys the versioned CDN once the owner has set it up. After an Elements tag, run that workflow by hand. See the [CDN runbook](docs/maintainers/cdn-runbook.md).
 
 CI runs `npm run version:check` on every push and pull request. Run it locally with `npm run version:check` or `git release-check`.
 

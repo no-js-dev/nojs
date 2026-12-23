@@ -74,6 +74,7 @@ Minimal — only vanilla `<script>` blocks at the end of `<body>` in the entry H
 - **index.html**: Playground engine lazy-loader, hero editor init, diamond animation delay shuffler, TOC builder + scrollspy, sticky nav scroll handler, custom `highlight` directive registration
 - **playground/engine.js**: Full playground engine (syntax highlighting, file management, preview iframe)
 - **playground/editor.js**: Reusable lightweight code editor component
+- **playground/preview-setup.js**: Loaded inside both live previews (playground and home page editor): in-memory storage and `#id` links for the preview's own origin
 
 NoJS framework and NoJS Elements are loaded from CDN (`cdn.no-js.dev`, `cdn-elements.no-js.dev`).
 

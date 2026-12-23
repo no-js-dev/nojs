@@ -42,6 +42,8 @@ describe('test-server path guard', () => {
     fs.writeFileSync(path.join(base, 'app', 'docs', 'ok.json'), '{"ok":true}');
     fs.writeFileSync(path.join(base, 'app-private', 'secret.json'), '{"SECRET":"hunter2"}');
     fs.copyFileSync(SERVER_SRC, path.join(base, 'app', 'test-server.js'));
+    fs.mkdirSync(path.join(base, 'app', 'scripts'));
+    fs.copyFileSync(path.resolve(__dirname, '..', 'scripts', 'pages-path.js'), path.join(base, 'app', 'scripts', 'pages-path.js'));
 
     port = await freePort();
     child = spawn(process.execPath, ['test-server.js'], {
@@ -75,5 +77,14 @@ describe('test-server path guard', () => {
     const res = await get(port, '/docs/ok.json');
     expect(res.status).toBe(200);
     expect(res.body).toBe('{"ok":true}');
+  });
+
+  test('docs pages follow the GitHub Pages path rules', async () => {
+    fs.writeFileSync(path.join(base, 'app', 'docs', 'faq.html'), '<p>faq</p>');
+    fs.writeFileSync(path.join(base, 'app', 'docs', '404.html'), '<p>not found</p>');
+    expect(await get(port, '/')).toEqual({ status: 200, body: '<p>docs</p>' });
+    expect(await get(port, '/faq?x=1')).toEqual({ status: 200, body: '<p>faq</p>' });
+    expect(await get(port, '/nope')).toEqual({ status: 404, body: '<p>not found</p>' });
+    expect(await get(port, '/nope.json')).toEqual({ status: 404, body: 'Not Found' });
   });
 });

@@ -1,11 +1,13 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { resolvePagesPath } = require('./scripts/pages-path.js');
 
 const PORT = process.env.PORT || 3000;
 // TEST_SERVER_HOST: interface to bind (default: all interfaces, IPv4 + IPv6); 127.0.0.1 for loopback only
 const HOST = process.env.TEST_SERVER_HOST || undefined;
 const ROOT = __dirname;
+const DOCS = path.join(ROOT, 'docs');
 // NOJS_BUILD_PATH: serve another no.js build at /__local__/no.js (scripts/compat-check.sh runs the
 // compat suite against a build of any git ref this way, without touching dist/)
 const LOCAL_BUILD = process.env.NOJS_BUILD_PATH
@@ -38,7 +40,7 @@ function isInsideRoot(p) {
   return p === ROOT || p.startsWith(ROOT_PREFIX);
 }
 
-function serveFile(filePath, res) {
+function serveFile(filePath, res, status = 200) {
   const ext = path.extname(filePath);
 
   // For HTML files: rewrite CDN URL → local path on-the-fly
@@ -46,13 +48,13 @@ function serveFile(filePath, res) {
     fs.readFile(filePath, 'utf8', (err, html) => {
       if (err) { res.writeHead(500); res.end('Error'); return; }
       const rewritten = html.replace(CDN_PATTERN, LOCAL_SCRIPT);
-      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.writeHead(status, { 'Content-Type': 'text/html' });
       res.end(rewritten);
     });
     return;
   }
 
-  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+  res.writeHead(status, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
 }
 
@@ -178,9 +180,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ── SPA fallback: root or extensionless path → docs/index.html ──
-  let filePath = path.join(ROOT, url === '/' ? 'docs/index.html' : url);
-  if (!path.extname(url)) filePath = path.join(ROOT, 'docs/index.html');
+  // ── Repository files (e2e fixtures, dist/), by exact path ──
+  const filePath = path.join(ROOT, url);
 
   // Path traversal guard: resolved path must stay within ROOT
   if (!isInsideRoot(filePath)) {
@@ -190,26 +191,18 @@ const server = http.createServer((req, res) => {
   }
 
   fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      // Fallback: try docs/ subdirectory (the docs site assets are under docs/)
-      const docsPath = path.join(ROOT, 'docs', url);
-      if (!isInsideRoot(docsPath)) {
-        res.writeHead(403);
-        res.end('Forbidden');
-        return;
-      }
-      fs.stat(docsPath, (err2, stats2) => {
-        if (err2 || !stats2?.isFile()) {
-          res.writeHead(404);
-          res.end('Not Found');
-          return;
-        }
-        serveFile(docsPath, res);
-      });
+    if (!err && stats.isFile()) { serveFile(filePath, res); return; }
+
+    // ── Docs site: same path rules as GitHub Pages ──
+    const { status, file, location } = resolvePagesPath(DOCS, url);
+    if (location) { res.writeHead(status, { Location: location }); res.end(); return; }
+    // The 404 page is for page URLs; a missing asset stays a plain 404
+    if (!file || (status === 404 && path.extname(url))) {
+      res.writeHead(status);
+      res.end(http.STATUS_CODES[status]);
       return;
     }
-
-    serveFile(filePath, res);
+    serveFile(file, res, status);
   });
 });
 

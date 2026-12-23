@@ -52,7 +52,6 @@ test.describe('Playground', () => {
   test('2 — Editing the code updates the preview', async ({ page }) => {
     await page.goto('/playground');
     await expect(page.frameLocator('.preview-iframe').locator('h1')).toHaveText('Project Board');
-    await page.waitForTimeout(500); // the engine can start twice on a direct load
     await page.locator('.code-editable').fill('<p id="out" state="{ n: 2 }" bind="n * 21"></p>');
     await expect(page.frameLocator('.preview-iframe').locator('#out')).toHaveText('42');
   });
@@ -168,7 +167,19 @@ test.describe('Playground', () => {
     });
   }
 
-  test('10 — The home page editor preview runs in its own origin', async ({ page }) => {
+  test('10 — The engine starts once per visit and again when the page is opened again', async ({ page }) => {
+    await page.goto(shareLink(files({ 'index.html': '<script>console.log("run")</script>' })));
+    await expect(consoleLines(page)).toHaveText(['run']);
+    await page.waitForTimeout(600);
+    await expect(consoleLines(page)).toHaveText(['run']);
+
+    for (const route of ['/playground', '/faq', '/playground']) {
+      await page.locator(`.nav-links a[route="${route}"]`).click();
+      if (route === '/playground') await expect(page.frameLocator('.preview-iframe').locator('h1')).toHaveText('Project Board');
+    }
+  });
+
+  test('11 — The home page editor preview runs in its own origin', async ({ page }) => {
     await page.goto('/');
     const handle = await page.locator('#hero-live-preview').elementHandle();
     await expect.poll(async () => (await handle!.contentFrame())!.locator('li').count()).toBe(5);

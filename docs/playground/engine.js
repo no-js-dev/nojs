@@ -39,8 +39,11 @@
         return;
       }
       var c = typeof NoJS !== 'undefined' && NoJS.findContext ? NoJS.findContext(el) : null;
-      if (c && c.files !== undefined) {
+      // The content is detached while the page's translations load
+      if (c && c.files !== undefined && el.querySelector('.preview-iframe')) {
         clearInterval(poll);
+        if (el._playgroundBooted) return; // one engine per rendered page
+        el._playgroundBooted = true;
         if (!_initialized) {
           _initialized = true;
           cb(c, el);

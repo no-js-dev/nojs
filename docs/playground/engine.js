@@ -287,48 +287,9 @@
       return 'data:' + type + ';charset=utf-8;base64,' + btoa(binary);
     }
 
-    // Runs first inside the preview (serialized with toString)
-    function previewSetup() {
-      // Storage is not available in the preview's own origin: use one that
-      // lasts as long as the preview
-      function memoryStorage() {
-        var items = new Map();
-        var api = {
-          getItem: function(k) { k = String(k); return items.has(k) ? items.get(k) : null; },
-          setItem: function(k, v) { items.set(String(k), String(v)); },
-          removeItem: function(k) { items.delete(String(k)); },
-          clear: function() { items.clear(); },
-          key: function(i) { var keys = Array.from(items.keys()); return i < keys.length ? keys[i] : null; }
-        };
-        return new Proxy(api, {
-          get: function(t, k) {
-            if (k === 'length') return items.size;
-            if (k in t) return t[k];
-            return items.has(k) ? items.get(k) : undefined;
-          },
-          set: function(t, k, v) { items.set(String(k), String(v)); return true; },
-          has: function(t, k) { return k === 'length' || k in t || items.has(k); },
-          deleteProperty: function(t, k) { items.delete(k); return true; },
-          ownKeys: function() { return Array.from(items.keys()); },
-          getOwnPropertyDescriptor: function(t, k) {
-            return items.has(k) ? { value: items.get(k), writable: true, enumerable: true, configurable: true } : undefined;
-          }
-        });
-      }
-      ['localStorage', 'sessionStorage'].forEach(function(name) {
-        try { if (window[name]) return; } catch(e) {}
-        Object.defineProperty(window, name, { value: memoryStorage(), configurable: true });
-      });
-
-      // <base> points at the site, so a "#id" link would leave the preview
-      window.addEventListener('click', function(e) {
-        var link = !e.defaultPrevented && e.target.closest && e.target.closest('a[href^="#"]');
-        if (!link) return;
-        e.preventDefault();
-        var target = document.getElementById(link.getAttribute('href').slice(1));
-        if (target) target.scrollIntoView();
-      });
-
+    // Sends the preview's console to this page. Runs inside the preview (serialized
+    // with toString), before preview-setup.js
+    function forwardConsole() {
       function send(method, args) {
         window.parent.postMessage({ type: 'playground-console', method: method, args: args }, '*');
       }
@@ -369,7 +330,8 @@
         + '  <meta charset="UTF-8">\n'
         + '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
         + '  <style>\n' + classlessCss + '\n  </style>\n'
-        + '  <script>(' + previewSetup.toString() + ')();<\/script>\n'
+        + '  <script>(' + forwardConsole.toString() + ')();<\/script>\n'
+        + '  <script src="' + location.origin + '/playground/preview-setup.js"><\/script>\n'
         + '  <script src="https://cdn.no-js.dev/"><\/script>\n'
         + '  <script src="https://cdn-elements.no-js.dev/"><\/script>\n'
         + '</head>\n'

@@ -185,4 +185,30 @@ test.describe('Playground', () => {
     await expect.poll(async () => (await handle!.contentFrame())!.locator('li').count()).toBe(5);
     expect(await (await handle!.contentFrame())!.evaluate(() => self.origin)).toBe('null');
   });
+
+  test('12 — Storage and #id links work inside the home page editor preview', async ({ page }) => {
+    await page.goto('/');
+    const handle = await page.locator('#hero-live-preview').elementHandle();
+    const frame = async () => (await handle!.contentFrame())!;
+    await expect.poll(async () => (await frame()).locator('li').count()).toBe(5);
+
+    await page.locator('.editor-expand-btn').click();
+    await page.locator('#hero-editor-mount textarea').fill(
+      '<p id="out"></p><script>localStorage.setItem("a", 1); localStorage.b = 2; sessionStorage.setItem("c", "3");'
+      + 'document.getElementById("out").textContent = [localStorage.getItem("a"), localStorage.b, localStorage.length, sessionStorage.c].join();</script>'
+      + '<div state="{ n: 1 }" persist="localStorage" persist-key="k"><b bind="n"></b><button on:click="n++">+</button></div>'
+      + '<div state="{ m: 5 }" persist="sessionStorage" persist-key="s"><i bind="m"></i></div>'
+      + '<a href="#end">go</a><div style="height:3000px"></div><p id="end">END</p>');
+    const preview = page.frameLocator('#hero-live-preview');
+    await expect(preview.locator('#out')).toHaveText('1,2,2,3');
+    await expect(preview.locator('i')).toHaveText('5');
+    await preview.locator('button').click();
+    await expect(preview.locator('b')).toHaveText('2');
+    await expect.poll(async () => (await frame()).evaluate(() => localStorage.getItem('nojs_state_k'))).toContain('"n":2');
+
+    await preview.locator('a').click();
+    await expect.poll(async () => (await frame()).evaluate(() => scrollY)).toBeGreaterThan(1000);
+    expect((await frame()).url()).toBe('about:srcdoc');
+    expect(await page.evaluate(() => [localStorage.getItem('a'), localStorage.getItem('nojs_state_k')])).toEqual([null, null]);
+  });
 });

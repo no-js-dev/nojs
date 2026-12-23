@@ -27,6 +27,7 @@ const MIME = {
 function createPagesServer(docs) {
   return http.createServer((req, res) => {
     const url = req.url.split('?')[0];
+    res.setHeader('Access-Control-Allow-Origin', '*'); // as GitHub Pages does
 
     if (BUILDS[url]) {
       // Without an Elements checkout the script is empty; core works alone

@@ -121,13 +121,8 @@ function handleDemoAPI(req, res, url, query) {
 
 const server = http.createServer((req, res) => {
   const fullUrl = req.url || '/';
-  let url = fullUrl.split('?')[0];
-  const queryString = fullUrl.includes('?') ? fullUrl.split('?')[1] : '';
-  const query = {};
-  queryString.split('&').forEach(pair => {
-    const [k, v] = pair.split('=');
-    if (k) query[decodeURIComponent(k)] = decodeURIComponent(v || '');
-  });
+  const url = fullUrl.split('?')[0];
+  const query = Object.fromEntries(new URLSearchParams(fullUrl.split('?')[1] || ''));
 
   // ── Mock API routes for pagination demos ──
   if (url.startsWith('/api/demo/')) {

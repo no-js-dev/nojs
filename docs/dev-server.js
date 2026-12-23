@@ -120,6 +120,9 @@ function handleDemoAPI(req, res, url, query) {
 // ────────────────────────────────────────────────────────────────────
 
 const server = http.createServer((req, res) => {
+  // GitHub Pages sends this too; playground previews fetch site files from their own origin
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
   const fullUrl = req.url || '/';
   let url = fullUrl.split('?')[0];
   const queryString = fullUrl.includes('?') ? fullUrl.split('?')[1] : '';

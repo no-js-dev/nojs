@@ -79,6 +79,9 @@ function trackSseConnection(req, res, chan) {
 }
 
 const server = http.createServer((req, res) => {
+  // GitHub Pages sends this too; playground previews fetch site files from their own origin
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
   // ── SSE streaming endpoints ──
   if (req.url.startsWith('/sse/')) {
     const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);

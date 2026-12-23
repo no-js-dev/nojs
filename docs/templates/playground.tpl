@@ -439,7 +439,7 @@
         </div>
         <div class="pg-window-body pg-preview-body">
           <iframe ref="previewFrame" class="preview-iframe"
-                  sandbox="allow-scripts allow-same-origin"
+                  sandbox="allow-scripts"
                   title="Preview"></iframe>
         </div>
       </div>

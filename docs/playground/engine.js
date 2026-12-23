@@ -4,10 +4,13 @@
  * Responsibilities:
  * 1. Build complete HTML from virtual files and inject into iframe via srcdoc
  * 2. Intercept console.* from iframe and pipe to Console Panel
- * 3. Create Blob URLs for .tpl and .json files (simulated file-based routing)
+ * 3. Inline .tpl, .json, .css and .js files as data: URLs (simulated file-based routing)
  * 4. Debounce updates (300ms)
  * 5. Persist state to localStorage
  * 6. Manage editor: syntax highlighting, cursor, tabs, line numbers
+ *
+ * The preview iframe is sandboxed without allow-same-origin: it runs in its own
+ * origin and only talks to this page through console messages.
  */
 (function PlaygroundEngine() {
   'use strict';
@@ -17,11 +20,14 @@
   var DEBOUNCE_MS = 300;
   var MAX_HISTORY = 50;
   var MAX_CONSOLE_LINES = 200;
+  var MAX_CONSOLE_CHARS = 10000;
+  var CONSOLE_METHODS = ['log', 'warn', 'error', 'info'];
 
   // ── Wait for NoJS to be ready ──
   // Element may not exist yet (template still loading).
   // Also handles re-navigation (user leaves and comes back).
   var _initialized = false;
+  var _onMessage = null;
 
   function waitForContext(cb) {
     _initialized = false;
@@ -70,7 +76,6 @@
   function boot(ctx, pageEl) {
     var iframe = pageEl.querySelector('.preview-iframe');
     var updateTimer = null;
-    var blobUrls = [];
     var classlessCss = '';
 
     // ── Dialog helpers (replace alert / confirm / prompt) ──
@@ -134,7 +139,7 @@
     // of a real <span>. This prevents later regexes from matching class= and
     // "hl-xxx" inside spans that were added by earlier passes.
     function escapeHTML(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return str.replace(/\x00/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function _hl(escaped, passes) {
@@ -270,34 +275,87 @@
       return 'text/plain';
     }
 
-    function revokeBlobs() {
-      blobUrls.forEach(function(u) { try { URL.revokeObjectURL(u); } catch(e) {} });
-      blobUrls = [];
+    function toDataUrl(content, type) {
+      var bytes = new TextEncoder().encode(content);
+      var binary = '';
+      for (var i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      }
+      return 'data:' + type + ';charset=utf-8;base64,' + btoa(binary);
+    }
+
+    // Runs first inside the preview (serialized with toString)
+    function previewSetup() {
+      // Storage is not available in the preview's own origin: use one that
+      // lasts as long as the preview
+      function memoryStorage() {
+        var items = new Map();
+        var api = {
+          getItem: function(k) { k = String(k); return items.has(k) ? items.get(k) : null; },
+          setItem: function(k, v) { items.set(String(k), String(v)); },
+          removeItem: function(k) { items.delete(String(k)); },
+          clear: function() { items.clear(); },
+          key: function(i) { var keys = Array.from(items.keys()); return i < keys.length ? keys[i] : null; }
+        };
+        return new Proxy(api, {
+          get: function(t, k) {
+            if (k === 'length') return items.size;
+            if (k in t) return t[k];
+            return items.has(k) ? items.get(k) : undefined;
+          },
+          set: function(t, k, v) { items.set(String(k), String(v)); return true; },
+          has: function(t, k) { return k === 'length' || k in t || items.has(k); },
+          deleteProperty: function(t, k) { items.delete(k); return true; },
+          ownKeys: function() { return Array.from(items.keys()); },
+          getOwnPropertyDescriptor: function(t, k) {
+            return items.has(k) ? { value: items.get(k), writable: true, enumerable: true, configurable: true } : undefined;
+          }
+        });
+      }
+      ['localStorage', 'sessionStorage'].forEach(function(name) {
+        try { if (window[name]) return; } catch(e) {}
+        Object.defineProperty(window, name, { value: memoryStorage(), configurable: true });
+      });
+
+      // <base> points at the site, so a "#id" link would leave the preview
+      window.addEventListener('click', function(e) {
+        var link = !e.defaultPrevented && e.target.closest && e.target.closest('a[href^="#"]');
+        if (!link) return;
+        e.preventDefault();
+        var target = document.getElementById(link.getAttribute('href').slice(1));
+        if (target) target.scrollIntoView();
+      });
+
+      function send(method, args) {
+        window.parent.postMessage({ type: 'playground-console', method: method, args: args }, '*');
+      }
+      ['log', 'warn', 'error', 'info'].forEach(function(method) {
+        var orig = console[method];
+        console[method] = function() {
+          var args = Array.prototype.slice.call(arguments);
+          orig.apply(console, args);
+          try {
+            send(method, args.map(function(a) { return typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a); }));
+          } catch(e) {}
+        };
+      });
+      window.onerror = function(msg, src, line) {
+        send('error', [msg + ' (line ' + line + ')']);
+      };
     }
 
     function buildPreview(files) {
-      revokeBlobs();
-
       var mainFile = ctx.activeFile || 'kanban.html';
       var mainHtml = files[mainFile] ? files[mainFile].content : '';
 
-      // Create Blob URLs for each non-main file
-      var blobMap = {};
+      // Rewrite src/href/get paths of the other files to data: URLs
+      var processedHtml = mainHtml;
       Object.keys(files).forEach(function(path) {
         if (path === mainFile) return;
-        var blob = new Blob([files[path].content], { type: getMimeType(path) });
-        var blobUrl = URL.createObjectURL(blob);
-        blobMap[path] = blobUrl;
-        blobUrls.push(blobUrl);
-      });
-
-      // Rewrite src/href/get paths to Blob URLs
-      var processedHtml = mainHtml;
-      Object.keys(blobMap).forEach(function(path) {
-        processedHtml = processedHtml.replace(
-          new RegExp('(src|href|get)=["\']' + escapeRegex(path) + '["\']', 'g'),
-          '$1="' + blobMap[path] + '"'
-        );
+        var pattern = new RegExp('(src|href|get)=["\']' + escapeRegex(path) + '["\']', 'g');
+        if (!pattern.test(mainHtml)) return;
+        var url = toDataUrl(files[path].content, getMimeType(path));
+        processedHtml = processedHtml.replace(pattern, function(_, attr) { return attr + '="' + url + '"'; });
       });
 
       // Build complete HTML document
@@ -308,33 +366,7 @@
         + '  <meta charset="UTF-8">\n'
         + '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
         + '  <style>\n' + classlessCss + '\n  </style>\n'
-        + '  <script>\n'
-        + '    // Intercept console to send to parent\n'
-        + '    ["log","warn","error","info"].forEach(function(method) {\n'
-        + '      var orig = console[method];\n'
-        + '      console[method] = function() {\n'
-        + '        var args = Array.prototype.slice.call(arguments);\n'
-        + '        orig.apply(console, args);\n'
-        + '        try {\n'
-        + '          window.parent.postMessage({\n'
-        + '            type: "playground-console",\n'
-        + '            method: method,\n'
-        + '            args: args.map(function(a) { return typeof a === "object" ? JSON.stringify(a, null, 2) : String(a); }),\n'
-        + '            time: new Date().toLocaleTimeString()\n'
-        + '          }, "*");\n'
-        + '        } catch(e) {}\n'
-        + '      };\n'
-        + '    });\n'
-        + '    // Intercept errors\n'
-        + '    window.onerror = function(msg, src, line, col) {\n'
-        + '      window.parent.postMessage({\n'
-        + '        type: "playground-console",\n'
-        + '        method: "error",\n'
-        + '        args: [msg + " (line " + line + ")"],\n'
-        + '        time: new Date().toLocaleTimeString()\n'
-        + '      }, "*");\n'
-        + '    };\n'
-        + '  <\/script>\n'
+        + '  <script>(' + previewSetup.toString() + ')();<\/script>\n'
         + '  <script src="https://cdn.no-js.dev/"><\/script>\n'
         + '  <script src="https://cdn-elements.no-js.dev/"><\/script>\n'
         + '</head>\n'
@@ -345,13 +377,16 @@
     }
 
     // ── Console Message Listener ──
-    window.addEventListener('message', function(e) {
-      if (e.data && e.data.type === 'playground-console') {
+    // Only from this preview; every field is text of unknown shape
+    if (_onMessage) window.removeEventListener('message', _onMessage);
+    _onMessage = function(e) {
+      if (!e.source || e.source !== iframe.contentWindow) return;
+      if (e.data && e.data.type === 'playground-console' && Array.isArray(e.data.args)) {
         var lines = ctx.consoleLines.slice();
         lines.push({
-          type: e.data.method,
-          message: e.data.args.join(' '),
-          time: e.data.time
+          type: CONSOLE_METHODS.indexOf(e.data.method) >= 0 ? e.data.method : 'log',
+          message: e.data.args.filter(function(a) { return typeof a === 'string'; }).join(' ').slice(0, MAX_CONSOLE_CHARS),
+          time: new Date().toLocaleTimeString()
         });
         // Cap at max lines
         if (lines.length > MAX_CONSOLE_LINES) {
@@ -364,7 +399,26 @@
           if (body) body.scrollTop = body.scrollHeight;
         });
       }
-    });
+    };
+    window.addEventListener('message', _onMessage);
+
+    // ── Project Loading ──
+    // Files come from a link or from storage: keep only { path: { content } }
+    // entries with text content. Returns null when nothing is left.
+    function readProject(files, openTabs, activeFile) {
+      var clean = {};
+      Object.keys(Object(files)).forEach(function(path) {
+        var file = files[path];
+        if (path === '__proto__' || !file || typeof file.content !== 'string') return;
+        clean[path] = { name: path, content: file.content };
+      });
+      var paths = Object.keys(clean);
+      if (!paths.length) return null;
+      var has = function(path) { return paths.indexOf(path) >= 0; };
+      var tabs = Array.isArray(openTabs) ? openTabs.filter(has) : [];
+      if (!tabs.length) tabs = paths;
+      return { files: clean, openTabs: tabs, activeFile: has(activeFile) ? activeFile : tabs[0] };
+    }
 
     // ── localStorage Persistence ──
     function saveToLocalStorage() {
@@ -383,8 +437,7 @@
         var raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
         var data = JSON.parse(raw);
-        if (!data.files || !Object.keys(data.files).length) return null;
-        return data;
+        return readProject(data.files, data.openTabs, data.activeFile);
       } catch(e) {
         return null;
       }
@@ -702,32 +755,19 @@
         var urlParams = new URLSearchParams(hashParts[1] || '');
         var sharedCode = urlParams.get('code');
 
+        var project = null;
         if (sharedCode) {
           try {
             var decoded = decodeURIComponent(sharedCode);
-            var json = decodeURIComponent(escape(atob(decoded)));
-            ctx.files = JSON.parse(json);
-            ctx.openTabs = Object.keys(ctx.files);
-            ctx.activeFile = ctx.openTabs[0];
-            ctx.tabScrollPositions = {};
-          } catch(e) {
-            // Fallback to defaults
-            ctx.files = JSON.parse(JSON.stringify(defaultFiles));
-            ctx.openTabs = defaultTabs.slice();
-            ctx.activeFile = 'kanban.html';
-          }
+            project = readProject(JSON.parse(decodeURIComponent(escape(atob(decoded)))));
+          } catch(e) { /* unreadable link: fall back to defaults */ }
         } else {
-          var saved = loadFromLocalStorage();
-          if (saved) {
-            ctx.files = saved.files;
-            ctx.openTabs = saved.openTabs || Object.keys(saved.files);
-            ctx.activeFile = saved.activeFile || Object.keys(saved.files)[0];
-          } else {
-            ctx.files = JSON.parse(JSON.stringify(defaultFiles));
-            ctx.openTabs = defaultTabs.slice();
-            ctx.activeFile = 'kanban.html';
-          }
+          project = loadFromLocalStorage();
         }
+        if (!project) project = readProject(defaultFiles, defaultTabs, 'kanban.html');
+        ctx.files = project.files;
+        ctx.openTabs = project.openTabs;
+        ctx.activeFile = project.activeFile;
 
         ctx.history = [JSON.parse(JSON.stringify(ctx.files))];
         ctx.historyIndex = 0;

@@ -1,0 +1,9 @@
+{
+  // Local browser tests only: the real Worker code with the fixture's version
+  // table and origin. Keep compatibility_date equal to ../wrangler.jsonc.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "nojs-cdn-browser-tests",
+  "main": "../src/index.js",
+  "compatibility_date": "2026-12-01",
+  "alias": { "cdn-versions": "../generated/browser-versions.json" }
+}

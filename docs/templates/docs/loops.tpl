@@ -1,4 +1,6 @@
 <!-- Loops — Iteration Directives -->
+<div hidden page-title="$i18n.t('shell.sidebar.loops') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.loops.meta.description')"></div>
 
 <div class="doc-content">
 

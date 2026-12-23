@@ -1,4 +1,6 @@
 <!-- Actions & Refs — from actions-refs.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.actionsRefs') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.actionsRefs.meta.description')"></div>
 
 <div class="doc-content">
 

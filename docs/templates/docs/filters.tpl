@@ -1,4 +1,6 @@
 <!-- Filters — from filters.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.filters') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.filters.meta.description')"></div>
 
 <div class="doc-content">
 

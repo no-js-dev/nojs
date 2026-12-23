@@ -1,6 +1,9 @@
 {
   "docs": {
     "gettingStarted": {
+      "meta": {
+        "description": "Instala NoJS desde el CDN o alójalo tú mismo y crea tu primera página reactiva con atributos HTML, sin paso de build."
+      },
       "hero": {
         "title": "Documentación",
         "subtitle": "Todo lo que necesitas para construir aplicaciones web reactivas con No.JS"
@@ -53,6 +56,9 @@
       }
     },
     "cheatsheet": {
+      "meta": {
+        "description": "Todas las directivas de NoJS en una página: datos, estado, renderizado, bucles, eventos, estilos, formularios, enrutamiento, animación, i18n y gestión del head."
+      },
       "data": {
         "title": "Datos",
         "col1": "Directiva",
@@ -283,6 +289,9 @@
       }
     },
     "stateManagement": {
+      "meta": {
+        "description": "Gestiona estado local y global en HTML con state, store, computed y watch, y consérvalo entre cargas de página."
+      },
       "state": {
         "title": "state — Estado Local",
         "text": "Crea un contexto reactivo con ámbito en el elemento y sus hijos.",
@@ -344,6 +353,9 @@
       }
     },
     "dataBinding": {
+      "meta": {
+        "description": "Enlaza texto, HTML y atributos a datos reactivos con bind, bind-html y bind-*, y sincroniza los campos en ambos sentidos con model."
+      },
       "bind": {
         "title": "bind — Contenido de Texto",
         "text": "Reemplaza el textContent del elemento con la expresión evaluada.",
@@ -383,6 +395,9 @@
       }
     },
     "events": {
+      "meta": {
+        "description": "Gestiona clics, entradas y eventos de teclado con on:*, modificadores, $event y $el, y hooks de ciclo de vida, todo en HTML."
+      },
       "handlers": {
         "title": "on:* — Manejadores de Eventos",
         "text": "Enlaza cualquier evento del DOM directamente en HTML. Accede al estado y las variables de contexto directamente en la expresión del manejador.",
@@ -450,6 +465,9 @@
       }
     },
     "conditionals": {
+      "meta": {
+        "description": "Muestra, oculta y alterna contenido con las directivas if, else-if, else, show, hide y switch/case en HTML puro."
+      },
       "ifThenElse": {
         "title": "if / then / else",
         "text": "Renderiza elementos o plantillas condicionalmente basándose en expresiones.",
@@ -494,6 +512,9 @@
       }
     },
     "loops": {
+      "meta": {
+        "description": "Renderiza listas con foreach, each y for: variables de bucle, claves, filtrado, ordenación, bucles anidados y estados vacíos."
+      },
       "foreach": {
         "title": "foreach — Iterar Sobre Arrays",
         "text": "La directiva de iteración primaria. Coloca foreach=\"item in array\" en el elemento que se repite (self-repeating pattern). El elemento y sus hijos se clonan para cada item. each y for son aliases con comportamiento idéntico.",
@@ -599,6 +620,9 @@
       }
     },
     "templates": {
+      "meta": {
+        "description": "Reutiliza marcado con plantillas, variables y slots, y carga plantillas remotas bajo demanda con indicadores de carga."
+      },
       "basic": {
         "title": "Plantilla Básica",
         "text": "Las plantillas son fragmentos HTML reutilizables que nunca se renderizan directamente. Se clonan cuando son referenciadas por directivas como then, else, template, loading, error, etc."
@@ -649,6 +673,9 @@
       }
     },
     "dataFetching": {
+      "meta": {
+        "description": "Obtén y envía datos desde HTML con get, post, put, patch y delete, con estados de carga, error y vacío."
+      },
       "baseUrl": {
         "title": "URL Base",
         "text1": "Se establece una vez en cualquier elemento ancestro. Todos los get, post, etc. descendientes resuelven URLs relativas contra ella.",
@@ -777,6 +804,9 @@
       }
     },
     "routing": {
+      "meta": {
+        "description": "Crea aplicaciones de una sola página en HTML: rutas, parámetros, guards, rutas anidadas y basadas en archivos, y outlets con nombre."
+      },
       "definition": {
         "title": "Definición de Ruta"
       },
@@ -967,6 +997,9 @@
       }
     },
     "formsValidation": {
+      "meta": {
+        "description": "Envía y valida formularios de forma declarativa: reglas integradas, mensajes por regla, el contexto $form y validadores propios."
+      },
       "submission": {
         "title": "Envío Declarativo de Formularios"
       },
@@ -1042,6 +1075,9 @@
       }
     },
     "styling": {
+      "meta": {
+        "description": "Alterna clases y define estilos en línea o propiedades CSS personalizadas a partir de datos reactivos con class-* y style-*."
+      },
       "classToggle": {
         "title": "class-* — Alternar Clases",
         "text": "Añade o elimina clases CSS reactivamente basándose en expresiones. Usa class-{name} para toggles individuales o class-map para múltiples clases.",
@@ -1072,6 +1108,9 @@
       }
     },
     "animations": {
+      "meta": {
+        "description": "Anima elementos al entrar y salir, escalona listas y usa view transitions entre rutas, con soporte para movimiento reducido."
+      },
       "enterLeave": {
         "title": "animate — Animaciones de Entrada/Salida",
         "attrsTitle": "Atributos de Animación",
@@ -1131,6 +1170,9 @@
       }
     },
     "dnd": {
+      "meta": {
+        "description": "Haz elementos arrastrables, define zonas de destino y crea listas ordenables con selección múltiple con las directivas de NoJS Elements."
+      },
       "drag": {
         "title": "drag — Hacer un Elemento Arrastrable",
         "preview": "Vista previa",
@@ -1292,6 +1334,9 @@
       }
     },
     "filters": {
+      "meta": {
+        "description": "Formatea texto, números, fechas y arrays en las expresiones con los filtros integrados de NoJS, encadénalos o crea los tuyos."
+      },
       "text": {
         "title": "Filtros de Texto"
       },
@@ -1364,6 +1409,9 @@
       }
     },
     "i18n": {
+      "meta": {
+        "description": "Traduce tu sitio con la directiva t: archivos de idioma, interpolación, plurales, detección del idioma del navegador y alternativas."
+      },
       "setup": {
         "title": "Configuración"
       },
@@ -1411,6 +1459,9 @@
       }
     },
     "actionsRefs": {
+      "meta": {
+        "description": "Envía peticiones a la API desde cualquier elemento con call, emite eventos con trigger y accede a elementos por nombre con ref."
+      },
       "call": {
         "title": "call — Disparar Solicitudes de API desde Cualquier Elemento"
       },
@@ -1481,6 +1532,9 @@
       }
     },
     "customDirectives": {
+      "meta": {
+        "description": "Amplía NoJS con NoJS.directive(): prioridades, liberación y limpieza, Web Components y patrones de componentes."
+      },
       "directive": {
         "title": "NoJS.directive()"
       },
@@ -1512,6 +1566,9 @@
       }
     },
     "errorHandling": {
+      "meta": {
+        "description": "Gestiona peticiones fallidas y errores de expresiones con plantillas de error, reintentos, error boundaries y un manejador global."
+      },
       "perElement": {
         "title": "Manejo de Errores Por Elemento"
       },
@@ -1545,6 +1602,9 @@
       }
     },
     "configuration": {
+      "meta": {
+        "description": "Configura NoJS con NoJS.config(): URL base, cabeceras, caché, router, stores, interceptores, seguridad y opciones de refuerzo."
+      },
       "globalSettings": {
         "title": "Configuración Global"
       },
@@ -1644,6 +1704,9 @@
       }
     },
     "plugins": {
+      "meta": {
+        "description": "Escribe e instala plugins de NoJS con NoJS.use(): interfaz de plugins, globales reactivos, interceptores y pautas de seguridad."
+      },
       "use": {
         "title": "NoJS.use()",
         "text": "Registra un plugin antes o después de NoJS.init(). Si la app ya está inicializada, el hook init del plugin se ejecuta inmediatamente.",
@@ -1753,6 +1816,9 @@
       }
     },
     "headManagement": {
+      "meta": {
+        "description": "Define el título, la meta descripción, la URL canónica y el JSON-LD de cada página con atributos HTML."
+      },
       "intro": {
         "text": "No.JS te permite controlar los metadatos del <head> de forma declarativa desde cualquier parte de tu markup. Usa elementos ocultos con atributos page-title, page-description, page-canonical y page-jsonld — se evalúan de forma reactiva y actualizan el head del documento automáticamente.",
         "routingTip": "Para gestión del head a nivel de ruta, también puedes usar <code>page-title</code> y <code>page-description</code> directamente en etiquetas <code>&lt;template route=\"...\"&gt;</code>. Consulta <a href=\"/docs/routing#route-head-attributes\">Atributos Head en Rutas</a>."
@@ -1795,6 +1861,9 @@
       }
     },
     "pagination": {
+      "meta": {
+        "description": "Añade scroll infinito, botones para cargar más, paginación por cursor y carga diferida o al pasar el ratón con atributos HTML."
+      },
       "quickStart": {
         "title": "Inicio Rápido",
         "text": "Añade get-trigger y get-insert a cualquier directiva get para habilitar la paginación. Aquí tienes un ejemplo mínimo de infinite scroll:",
@@ -1902,6 +1971,9 @@
       }
     },
     "directiveCompatibility": {
+      "meta": {
+        "description": "Consulta qué directivas de NoJS pueden compartir un elemento, cómo se comportan combinadas y qué limitaciones existen."
+      },
       "overview": {
         "title": "Directive Compatibility",
         "text": "No.JS processes directives by priority order (state 0 > HTTP 1 > computed/watch 2 > ref 5 > structural 10 > rendering/events 20 > validation 30). Most directives compose freely, but certain same-element combinations require awareness of processing order and scope mechanics. This page documents every known interaction.",
@@ -1987,6 +2059,9 @@
       }
     },
     "sse": {
+      "meta": {
+        "description": "Recibe actualizaciones en vivo con la directiva sse: eventos con nombre, modos append y prepend, límites y credenciales."
+      },
       "basicTitle": "Uso Básico",
       "basicText": "La directiva sse abre una conexión EventSource a un endpoint del servidor y expone los datos recibidos como una variable de contexto reactiva mediante el atributo as. Los payloads JSON se parsean automáticamente; los datos no-JSON se almacenan como cadena de texto.",
       "text": "Cuando el servidor envía datos no-JSON (texto plano, líneas CSV, etc.), la variable as recibe la cadena sin procesar.",

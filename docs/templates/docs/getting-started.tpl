@@ -1,4 +1,6 @@
 <!-- Getting Started — from getting-started.md -->
+<div hidden page-title="$route.path === '/docs' ? $i18n.t('docs.gettingStarted.hero.title') + ' — NoJS' : $i18n.t('shell.sidebar.introduction') + ' — NoJS Docs'"
+     page-description="$route.path === '/docs' ? $i18n.t('docs.gettingStarted.hero.subtitle') : $i18n.t('docs.gettingStarted.meta.description')"></div>
 
 <div class="doc-content">
 

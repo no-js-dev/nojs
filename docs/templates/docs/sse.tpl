@@ -1,4 +1,6 @@
 <!-- Server-Sent Events (SSE) — from sse.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.sse') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.sse.meta.description')"></div>
 
 <div class="doc-content">
 

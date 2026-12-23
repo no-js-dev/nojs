@@ -1,4 +1,6 @@
 <!-- Routing — from routing.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.routing') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.routing.meta.description')"></div>
 
 <div class="doc-content">
 

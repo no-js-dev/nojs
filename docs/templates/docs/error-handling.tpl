@@ -1,4 +1,6 @@
 <!-- Error Handling — from error-handling.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.errorHandling') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.errorHandling.meta.description')"></div>
 
 <div class="doc-content">
 

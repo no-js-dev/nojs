@@ -1,4 +1,6 @@
 <!-- Events — from events.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.eventHandling') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.events.meta.description')"></div>
 
 <div class="doc-content">
 

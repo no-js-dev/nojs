@@ -1,4 +1,6 @@
 <!-- Data Fetching — from data-fetching.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.fetchApi') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.dataFetching.meta.description')"></div>
 
 <div class="doc-content">
 

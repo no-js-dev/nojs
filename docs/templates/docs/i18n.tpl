@@ -1,4 +1,6 @@
 <!-- i18n — from i18n.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.i18n') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.i18n.meta.description')"></div>
 
 <div class="doc-content">
 

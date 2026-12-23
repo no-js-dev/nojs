@@ -1,4 +1,6 @@
 <!-- Hero Content -->
+<div hidden page-title="$i18n.t('home.meta.title')"
+     page-description="$i18n.t('home.meta.description')"></div>
 <header class="hero-content hero-left">
   <div class="hero-left-inner">
     <div class="hero-left-text">

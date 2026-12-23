@@ -1,6 +1,9 @@
 {
   "docs": {
     "gettingStarted": {
+      "meta": {
+        "description": "Install NoJS from the CDN or host it yourself, then build your first reactive page with HTML attributes and no build step."
+      },
       "hero": {
         "title": "Documentation",
         "subtitle": "Everything you need to build reactive web apps with No.JS"
@@ -53,6 +56,9 @@
       }
     },
     "cheatsheet": {
+      "meta": {
+        "description": "Every NoJS directive on one page: data, state, rendering, loops, events, styling, forms, routing, animation, i18n and head management."
+      },
       "data": {
         "title": "Data",
         "col1": "Directive",
@@ -283,6 +289,9 @@
       }
     },
     "stateManagement": {
+      "meta": {
+        "description": "Manage local and global state in HTML with state, store, computed and watch, and persist it across page loads."
+      },
       "state": {
         "title": "state — Local State",
         "text": "Creates a reactive context scoped to the element and its children.",
@@ -344,6 +353,9 @@
       }
     },
     "dataBinding": {
+      "meta": {
+        "description": "Bind text, HTML and attributes to reactive data with bind, bind-html and bind-*, and sync form inputs both ways with model."
+      },
       "bind": {
         "title": "bind — Text Content",
         "text": "Replaces the element's textContent with the evaluated expression.",
@@ -383,6 +395,9 @@
       }
     },
     "events": {
+      "meta": {
+        "description": "Handle clicks, input and keyboard events with on:*, event modifiers, $event and $el, and lifecycle hooks, all in HTML."
+      },
       "handlers": {
         "title": "on:* — Event Handlers",
         "text": "Bind any DOM event directly in HTML. Access state and context variables directly in the handler expression.",
@@ -450,6 +465,9 @@
       }
     },
     "conditionals": {
+      "meta": {
+        "description": "Show, hide and switch content with if, else-if, else, show, hide and switch/case directives in plain HTML."
+      },
       "ifThenElse": {
         "title": "if / then / else",
         "text": "Conditionally render elements or templates based on expressions.",
@@ -494,6 +512,9 @@
       }
     },
     "loops": {
+      "meta": {
+        "description": "Render lists with foreach, each and for: loop variables, keys, filtering, sorting, nested loops and empty states."
+      },
       "foreach": {
         "title": "foreach — Iterate Over Arrays",
         "text": "The primary iteration directive. Place foreach=\"item in array\" on the repeating element itself (self-repeating pattern). The element and its children are cloned for each item. each and for are aliases with identical behavior.",
@@ -599,6 +620,9 @@
       }
     },
     "templates": {
+      "meta": {
+        "description": "Reuse markup with templates, variables and slots, and load remote templates on demand with loading placeholders."
+      },
       "basic": {
         "title": "Basic Template",
         "text": "Templates are reusable HTML fragments that are never rendered directly. They are cloned when referenced by directives like then, else, template, loading, error, etc."
@@ -649,6 +673,9 @@
       }
     },
     "dataFetching": {
+      "meta": {
+        "description": "Fetch and send data from HTML with get, post, put, patch and delete, including loading, error and empty states."
+      },
       "baseUrl": {
         "title": "Base URL",
         "text1": "Set once on any ancestor element. All descendant get, post, etc. resolve relative URLs against it.",
@@ -777,6 +804,9 @@
       }
     },
     "routing": {
+      "meta": {
+        "description": "Build single-page apps in HTML: route definitions, parameters, guards, nested and file-based routes, and named outlets."
+      },
       "definition": {
         "title": "Route Definition"
       },
@@ -967,6 +997,9 @@
       }
     },
     "formsValidation": {
+      "meta": {
+        "description": "Submit and validate forms declaratively: built-in rules, per-rule error messages, the $form context and custom validators."
+      },
       "submission": {
         "title": "Declarative Form Submission"
       },
@@ -1042,6 +1075,9 @@
       }
     },
     "styling": {
+      "meta": {
+        "description": "Toggle classes and set inline styles or CSS custom properties from reactive data with class-* and style-*."
+      },
       "classToggle": {
         "title": "class-* — Toggle Classes",
         "text": "Add or remove CSS classes reactively based on expressions. Use class-{name} for individual toggles or class-map for multiple classes at once.",
@@ -1072,6 +1108,9 @@
       }
     },
     "animations": {
+      "meta": {
+        "description": "Animate elements as they enter and leave, stagger lists and use view transitions between routes, with reduced-motion support."
+      },
       "enterLeave": {
         "title": "animate — Enter/Leave Animations",
         "attrsTitle": "Animation Attributes",
@@ -1131,6 +1170,9 @@
       }
     },
     "dnd": {
+      "meta": {
+        "description": "Make elements draggable, define drop zones and build sortable, multi-select lists with the NoJS Elements drag directives."
+      },
       "drag": {
         "title": "drag — Make an Element Draggable",
         "preview": "Preview",
@@ -1292,6 +1334,9 @@
       }
     },
     "filters": {
+      "meta": {
+        "description": "Format text, numbers, dates and arrays inside expressions with the built-in NoJS filters, chain them or write your own."
+      },
       "text": {
         "title": "Text Filters"
       },
@@ -1364,6 +1409,9 @@
       }
     },
     "i18n": {
+      "meta": {
+        "description": "Translate your site with the t directive: locale files, interpolation, plurals, browser language detection and fallbacks."
+      },
       "setup": {
         "title": "Setup"
       },
@@ -1411,6 +1459,9 @@
       }
     },
     "actionsRefs": {
+      "meta": {
+        "description": "Send API requests from any element with call, emit custom events with trigger and reach elements by name with ref."
+      },
       "call": {
         "title": "call — Trigger API Requests from Any Element"
       },
@@ -1481,6 +1532,9 @@
       }
     },
     "customDirectives": {
+      "meta": {
+        "description": "Extend NoJS with NoJS.directive(): priorities, disposal and cleanup, Web Components and component-like patterns."
+      },
       "directive": {
         "title": "NoJS.directive()"
       },
@@ -1512,6 +1566,9 @@
       }
     },
     "errorHandling": {
+      "meta": {
+        "description": "Handle failed requests and expression errors with error templates, retries, error boundaries and a global error handler."
+      },
       "perElement": {
         "title": "Per-Element Error Handling"
       },
@@ -1545,6 +1602,9 @@
       }
     },
     "configuration": {
+      "meta": {
+        "description": "Configure NoJS with NoJS.config(): base URL, headers, caching, router, stores, interceptors, security and hardening flags."
+      },
       "globalSettings": {
         "title": "Global Settings"
       },
@@ -1644,6 +1704,9 @@
       }
     },
     "plugins": {
+      "meta": {
+        "description": "Write and install NoJS plugins with NoJS.use(): the plugin interface, reactive globals, interceptors and security guidelines."
+      },
       "use": {
         "title": "NoJS.use()",
         "text": "Register a plugin before or after NoJS.init(). If the app is already initialized, the plugin's init hook runs immediately.",
@@ -1753,6 +1816,9 @@
       }
     },
     "headManagement": {
+      "meta": {
+        "description": "Set the page title, meta description, canonical URL and JSON-LD of each page from HTML attributes."
+      },
       "intro": {
         "text": "No.JS lets you control <head> metadata declaratively from anywhere in your markup. Use hidden elements with page-title, page-description, page-canonical, and page-jsonld attributes — they are evaluated reactively and update the document head automatically.",
         "routingTip": "For route-level head management, you can also use <code>page-title</code> and <code>page-description</code> directly on <code>&lt;template route=\"...\"&gt;</code> tags. See <a href=\"/docs/routing#route-head-attributes\">Route Head Attributes</a>."
@@ -1795,6 +1861,9 @@
       }
     },
     "pagination": {
+      "meta": {
+        "description": "Add infinite scroll, load-more buttons, cursor pagination and lazy or hover loading to requests with HTML attributes."
+      },
       "quickStart": {
         "title": "Quick Start",
         "text": "Add get-trigger and get-insert to any get directive to enable pagination. Here is a minimal infinite scroll example:",
@@ -1902,6 +1971,9 @@
       }
     },
     "directiveCompatibility": {
+      "meta": {
+        "description": "Check which NoJS directives can share an element, how the combinations behave and which known limitations apply."
+      },
       "overview": {
         "title": "Directive Compatibility",
         "text": "No.JS processes directives by priority order (state 0 > HTTP 1 > computed/watch 2 > ref 5 > structural 10 > rendering/events 20 > validation 30). Most directives compose freely, but certain same-element combinations require awareness of processing order and scope mechanics. This page documents every known interaction.",
@@ -1987,6 +2059,9 @@
       }
     },
     "sse": {
+      "meta": {
+        "description": "Stream live updates into the page with the sse directive: named events, append and prepend modes, limits and credentials."
+      },
       "basicTitle": "Basic Usage",
       "basicText": "The sse directive opens an EventSource connection to a server endpoint and exposes incoming data as a reactive context variable via the as attribute. JSON payloads are parsed automatically; non-JSON data is stored as a plain string.",
       "text": "When the server sends non-JSON data (plain text, CSV lines, etc.), the as variable receives the raw string.",

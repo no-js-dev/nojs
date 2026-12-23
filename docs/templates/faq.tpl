@@ -1,3 +1,5 @@
+<div hidden page-title="$i18n.t('faq.hero.title') + ' — NoJS'"
+     page-description="$i18n.t('faq.hero.subtitle')"></div>
 <div>
   <header class="subpage-hero" use="subpage-hero" state="{ titleKey: 'faq.hero.title', subtitleKey: 'faq.hero.subtitle' }"></header>
 

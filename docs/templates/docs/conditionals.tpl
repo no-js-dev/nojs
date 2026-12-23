@@ -1,4 +1,6 @@
 <!-- Conditionals — from conditionals.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.conditionals') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.conditionals.meta.description')"></div>
 
 <div class="doc-content">
 

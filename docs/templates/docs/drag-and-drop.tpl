@@ -1,4 +1,6 @@
 <!-- Drag and Drop — from drag-and-drop.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.dragAndDrop') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.dnd.meta.description')"></div>
 
 <div class="doc-content">
 

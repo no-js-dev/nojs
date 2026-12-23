@@ -28,6 +28,7 @@ describe('test-server.js: Access-Control-Allow-Origin', () => {
       fs.writeFileSync(path.join(base, name), text);
     };
     put('docs/index.html', 'home');
+    put('docs/404.html', 'not found');
     put('docs/playground/data/a.json', '{}');
     put('dist/iife/no.js', '');
     put('elements.js', '');
@@ -64,5 +65,10 @@ describe('test-server.js: Access-Control-Allow-Origin', () => {
 
   test.each(['/docs/../e2e/data.json', '/link.json', '/docs/link.json', '/missing.json', '/docs/missing.json', '/../outside.json', '/sse/none'])('%s has none', async (url) => {
     expect((await get(port, url)).cors).toBeUndefined();
+  });
+
+  test('an unknown page has it only when a page answers with 200', async () => {
+    const { status, cors } = await get(port, '/missing');
+    expect(cors).toBe(status === 200 ? '*' : undefined);
   });
 });

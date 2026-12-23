@@ -1,0 +1,107 @@
+name: CDN
+
+# Deploys the Worker in cdn/ after a release. Runbook: docs/maintainers/cdn-runbook.md
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, in order; a running one is never cut short.
+concurrency:
+  group: cdn
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  # The tag that must be in the version table; empty on a manual run.
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+jobs:
+  verify:
+    if: github.repository == 'no-js-dev/nojs' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The Worker always comes from main: a patch tag on an old line must not
+      # bring back an old Worker. The tag only adds a version to the table.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - run: npm ci --ignore-scripts
+
+      - run: npm ci --ignore-scripts
+        working-directory: cdn
+
+      - name: Build the version table from the git tags
+        run: npm run versions -- --require "$RELEASE_TAG"
+        working-directory: cdn
+
+      - name: Wait for jsDelivr and compare its files with the tags
+        run: npm run test:origin -- --wait 1200
+        working-directory: cdn
+
+      - name: Unit tests
+        run: npx jest cdn/__tests__
+
+      - run: npx playwright install --with-deps
+
+      - name: Browser tests
+        run: npm run test:browser
+        working-directory: cdn
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: cdn
+    steps:
+      - name: Require the Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Nothing was deployed: the cdn environment has no Cloudflare secrets. See docs/maintainers/cdn-runbook.md"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - run: npm ci --ignore-scripts
+        working-directory: cdn
+
+      # Built again instead of passed between jobs, so it is checked again too.
+      - name: Build and check the version table
+        run: |
+          npm run versions -- --require "$RELEASE_TAG"
+          npm run test:origin
+        working-directory: cdn
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy
+        working-directory: cdn
+
+      - name: Check production
+        env:
+          CDN_BASE_URL: ${{ vars.CDN_BASE_URL || 'https://cdn.no-js.dev' }}
+        run: npm run test:live -- "$CDN_BASE_URL" --wait 300
+        working-directory: cdn

@@ -19,3 +19,6 @@ index.html
 No.js
 NoJS.js
 NoJS.test.js
+
+# CDN Worker (deployed to Cloudflare, not part of the package)
+cdn/

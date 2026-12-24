@@ -252,6 +252,8 @@ Pre-publish checks: delete old VSIX before `npx vsce package`.
 
 `cdn.no-js.dev` serves `dist/iife/no.js` via jsDelivr. After pushing a version tag, CDN auto-updates via jsDelivr from the GitHub release.
 
+The versioned CDN Worker in `cdn/` replaces this once it is deployed: see `docs/adr/ADR-003-versioned-cdn.md` and `docs/maintainers/cdn-runbook.md`.
+
 ### Ecosystem sync mapping
 
 When NoJS framework changes, propagate to satellite repos:
@@ -287,6 +289,7 @@ NoJS/
 │   ├── tests/             # Spec files (.spec.ts)
 │   └── examples/          # HTML fixtures
 ├── __benchmarks__/        # Performance benchmarks
+├── cdn/                   # Cloudflare Worker behind cdn.no-js.dev (own package.json)
 ├── .github/
 │   ├── specs/             # Feature specifications
 │   └── reviews/           # Code/QA review reports

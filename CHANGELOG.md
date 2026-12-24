@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/no-js-dev/nojs/compare/v1.23.0...HEAD)
 
+### Added
+
+- `cdn/`: Cloudflare Worker for a versioned `cdn.no-js.dev` (`/{version}/no.js`, `/{version}/elements.js` and their source maps, `X.Y`, `X` and `latest` aliases built from the git tags), with its release workflow, [ADR-003](docs/adr/ADR-003-versioned-cdn.md) and a [runbook](docs/maintainers/cdn-runbook.md). Not deployed yet: the public URL behaves as before. The framework bundle and package are unchanged ([#456](https://github.com/no-js-dev/nojs/issues/456))
+
 ### Changed
 
 - Docs: the routing guide (`docs/md/routing.md`, `llms-full.txt`) recommends writing `href` next to `route` on links (`href="#/path"` in hash mode, `bind-href` next to `bind-route`, `router.base` in `href`): without it the anchor cannot be reached with Tab, is not announced as a link, is not crawled and does not open in a new tab. The router handles the click either way. The docs site's header, footer, sidebar and in-page route links now carry `href`. An opt-in `router.linkHref` that sets it automatically is tracked in [#446](https://github.com/no-js-dev/nojs/issues/446)

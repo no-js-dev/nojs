@@ -1,0 +1,29 @@
+{
+  // Cloudflare Worker behind cdn.no-js.dev. See docs/adr/ADR-003-versioned-cdn.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nojs-cdn",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+
+  // The production host is attached in the Cloudflare dashboard, not here, so
+  // the deploy token needs no permission on any zone or DNS record.
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Generated from the git tags by `npm run versions`; never committed.
+  "alias": { "cdn-versions": "./generated/versions.json" },
+
+  // Only the verified files are cached. They are keyed by exact version and
+  // digest, so entries stay valid across deployments.
+  "cache": { "enabled": true, "cross_version_cache": true },
+  "exports": {
+    "default": { "type": "worker", "cache": { "enabled": false } },
+    "Origin": { "type": "worker", "cache": { "enabled": true } }
+  },
+
+  // Keep the Worker's own error messages; do not log visitors' requests.
+  "observability": {
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
+}

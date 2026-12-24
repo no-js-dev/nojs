@@ -14,6 +14,16 @@ const CDN_SRC_PATTERN = /(<script\s[^>]*src=["'])https:\/\/cdn\.no-js\.dev\/(["'
 const LOCAL_SCRIPT = '/__local__/no.js';
 const LOCAL_SCRIPT_REPLACEMENT = '$1' + LOCAL_SCRIPT + '$2';
 
+// Playground previews run in their own origin and load the docs site's files, which
+// GitHub Pages serves to any origin. Nothing else gets the header.
+function isInsideDocs(filePath) {
+  try {
+    return fs.realpathSync(filePath).startsWith(fs.realpathSync(DOCS) + path.sep);
+  } catch {
+    return false;
+  }
+}
+
 const MIME = {
   '.html': 'text/html',
   '.css':  'text/css',
@@ -137,7 +147,7 @@ const server = http.createServer((req, res) => {
   // ── Serve local build at /__local__/no.js ──
   if (url === LOCAL_SCRIPT) {
     console.log(`  ⚡ serving local build → dist/iife/no.js`);
-    res.writeHead(200, { 'Content-Type': 'application/javascript' });
+    res.writeHead(200, { 'Content-Type': 'application/javascript', 'Access-Control-Allow-Origin': '*' });
     fs.createReadStream(LOCAL_BUILD).pipe(res);
     return;
   }
@@ -147,7 +157,7 @@ const server = http.createServer((req, res) => {
     fs.stat(LOCAL_ELEMENTS_BUILD, (err) => {
       if (err) { res.writeHead(404); res.end('NoJS-Elements build not found'); return; }
       console.log(`  ⚡ serving local elements → ${LOCAL_ELEMENTS_BUILD}`);
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
+      res.writeHead(200, { 'Content-Type': 'application/javascript', 'Access-Control-Allow-Origin': '*' });
       fs.createReadStream(LOCAL_ELEMENTS_BUILD).pipe(res);
     });
     return;
@@ -172,6 +182,7 @@ const server = http.createServer((req, res) => {
     }
 
     const ext = path.extname(resolvedPath);
+    if (isInsideDocs(resolvedPath)) res.setHeader('Access-Control-Allow-Origin', '*');
 
     // ── For HTML files: rewrite CDN URL → local path on-the-fly ──
     if (ext === '.html') {

@@ -80,7 +80,7 @@
   // ── Preview Rendering ──
   function renderPreview(iframe, code) {
     if (!iframe) return;
-    var doc = '<!DOCTYPE html><html><head><style>'
+    var doc = '<!DOCTYPE html><html><head><script src="' + location.origin + '/playground/preview-setup.js"><\/script><style>'
       + 'body{font-family:system-ui,-apple-system,sans-serif;color:#e2e8f0;background:#0d0f14;padding:1.5rem;margin:0;font-size:14px;line-height:1.6}'
       + 'button{background:#2563eb;color:#fff;border:none;padding:.5rem 1.25rem;border-radius:4px;cursor:pointer;font-size:14px;font-family:inherit;transition:background .15s}'
       + 'button:hover{background:#1d4ed8}'

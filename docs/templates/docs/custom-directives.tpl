@@ -1,4 +1,6 @@
 <!-- Custom Directives — from custom-directives.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.customDirectives') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.customDirectives.meta.description')"></div>
 
 <div class="doc-content">
 

@@ -1,4 +1,6 @@
 <!-- Styling — from styling.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.styling') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.styling.meta.description')"></div>
 
 <div class="doc-content">
 

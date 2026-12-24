@@ -1,4 +1,6 @@
 <!-- Configuration — from configuration.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.configuration') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.configuration.meta.description')"></div>
 
 <div class="doc-content">
 

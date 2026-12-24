@@ -1,4 +1,6 @@
 <!-- State Management — from state-management.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.stateManagement') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.stateManagement.meta.description')"></div>
 
 <div class="doc-content">
 

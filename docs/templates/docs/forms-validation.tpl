@@ -1,4 +1,6 @@
 <!-- Forms & Validation — from forms-validation.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.forms') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.formsValidation.meta.description')"></div>
 
 <div class="doc-content">
 

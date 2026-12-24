@@ -1,4 +1,6 @@
 <!-- Playground Page — Interactive NoJS sandbox -->
+<div hidden page-title="$i18n.t('shell.header.playground') + ' — NoJS'"
+     page-description="$i18n.t('playground.hero.subtitle')"></div>
 <div class="playground-page" i18n-ns="playground"
      state="{
        files: {},

@@ -1,4 +1,6 @@
 <!-- Directive Compatibility — from directive-compatibility.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.directiveCompatibility') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.directiveCompatibility.meta.description')"></div>
 
 <div class="doc-content">
 

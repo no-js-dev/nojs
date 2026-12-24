@@ -38,10 +38,21 @@ describe('test-server path guard', () => {
     base = fs.mkdtempSync(path.join(os.tmpdir(), 'nojs-test-server-'));
     fs.mkdirSync(path.join(base, 'app', 'docs'), { recursive: true });
     fs.mkdirSync(path.join(base, 'app-private'));
+    fs.mkdirSync(path.join(base, 'app', 'e2e'));
+    fs.mkdirSync(path.join(base, 'app', '.dummy'));
+    fs.writeFileSync(path.join(base, 'app', '.dummy', 'config'), 'hunter2');
+    fs.writeFileSync(path.join(base, 'app', '.dummyrc'), 'hunter2');
+    fs.writeFileSync(path.join(base, 'app', 'notes'), 'hunter2');
+    fs.writeFileSync(path.join(base, 'app', 'notes.json'), 'hunter2');
+    fs.writeFileSync(path.join(base, 'app', 'e2e', '.dummyrc'), 'hunter2');
+    fs.writeFileSync(path.join(base, 'app', 'e2e', 'page.html'), '<p>fixture</p>');
+    fs.symlinkSync(path.join(base, 'app-private', 'secret.json'), path.join(base, 'app', 'e2e', 'link.json'));
     fs.writeFileSync(path.join(base, 'app', 'docs', 'index.html'), '<p>docs</p>');
     fs.writeFileSync(path.join(base, 'app', 'docs', 'ok.json'), '{"ok":true}');
     fs.writeFileSync(path.join(base, 'app-private', 'secret.json'), '{"SECRET":"hunter2"}');
     fs.copyFileSync(SERVER_SRC, path.join(base, 'app', 'test-server.js'));
+    fs.mkdirSync(path.join(base, 'app', 'scripts'));
+    fs.copyFileSync(path.resolve(__dirname, '..', 'scripts', 'pages-path.js'), path.join(base, 'app', 'scripts', 'pages-path.js'));
 
     port = await freePort();
     child = spawn(process.execPath, ['test-server.js'], {
@@ -71,9 +82,41 @@ describe('test-server path guard', () => {
     expect(res.status).toBe(403);
   });
 
-  test('files inside ROOT are still served', async () => {
-    const res = await get(port, '/docs/ok.json');
+  test('docs and e2e files are still served', async () => {
+    expect(await get(port, '/e2e/page.html')).toEqual({ status: 200, body: '<p>fixture</p>' });
+    const res = await get(port, '/ok.json');
     expect(res.status).toBe(200);
     expect(res.body).toBe('{"ok":true}');
+  });
+
+  test('docs pages follow the GitHub Pages path rules', async () => {
+    fs.writeFileSync(path.join(base, 'app', 'docs', 'faq.html'), '<p>faq</p>');
+    fs.writeFileSync(path.join(base, 'app', 'docs', '404.html'), '<p>not found</p>');
+    expect(await get(port, '/')).toEqual({ status: 200, body: '<p>docs</p>' });
+    expect(await get(port, '/faq?x=1')).toEqual({ status: 200, body: '<p>faq</p>' });
+    expect(await get(port, '/nope')).toEqual({ status: 404, body: '<p>not found</p>' });
+    expect(await get(port, '/nope.json')).toEqual({ status: 404, body: 'Not Found' });
+  });
+
+  test.each(['/.dummy/config', '/.dummyrc', '/%2edummy/config', '/e2e/.dummyrc', '/e2e/%2Edummyrc', '/e2e%5c.dummyrc'])('%s is forbidden', async (url) => {
+    const res = await get(port, url);
+    expect(res.status).toBe(403);
+    expect(res.body).not.toContain('hunter2');
+  });
+
+  test.each(['/notes', '/notes.json', '/e2e/../notes.json', '/e2e/link.json', '//notes.json'])('%s is not served: outside the public folders', async (url) => {
+    const res = await get(port, url);
+    expect([403, 404]).toContain(res.status);
+    expect(res.body).not.toContain('hunter2');
+  });
+
+  test('odd requests get an answer and the server stays up', async () => {
+    expect((await get(port, '/' + 'a'.repeat(300))).status).toBe(404);
+    expect((await get(port, '/e2e/' + 'a'.repeat(300) + '.html')).status).toBe(404);
+    expect((await get(port, '/e2e/page.html/x')).status).toBe(404);
+    expect((await get(port, '/%')).status).toBe(400);
+    expect((await get(port, '/e2e/%c0%ae')).status).toBe(400);
+    expect((await get(port, '/?%')).status).toBe(200);
+    expect((await get(port, '/ok.json')).status).toBe(200);
   });
 });

@@ -1,6 +1,9 @@
 {
   "docs": {
     "gettingStarted": {
+      "meta": {
+        "description": "Installez NoJS depuis le CDN ou hébergez-le vous-même, puis créez votre première page réactive avec des attributs HTML, sans étape de build."
+      },
       "hero": {
         "title": "Documentation",
         "subtitle": "Tout ce dont vous avez besoin pour créer des applications web réactives avec No.JS"
@@ -53,6 +56,9 @@
       }
     },
     "cheatsheet": {
+      "meta": {
+        "description": "Toutes les directives NoJS sur une page : données, état, rendu, boucles, événements, styles, formulaires, routage, animation, i18n et gestion du head."
+      },
       "data": {
         "title": "Données",
         "col1": "Directive",
@@ -283,6 +289,9 @@
       }
     },
     "stateManagement": {
+      "meta": {
+        "description": "Gérez l'état local et global en HTML avec state, store, computed et watch, et conservez-le d'un chargement de page à l'autre."
+      },
       "state": {
         "title": "state — État local",
         "text": "Crée un contexte réactif limité à l'élément et à ses enfants.",
@@ -344,6 +353,9 @@
       }
     },
     "dataBinding": {
+      "meta": {
+        "description": "Liez texte, HTML et attributs à des données réactives avec bind, bind-html et bind-*, et synchronisez les champs dans les deux sens avec model."
+      },
       "bind": {
         "title": "bind — Contenu texte",
         "text": "Remplace le textContent de l'élément par l'expression évaluée.",
@@ -383,6 +395,9 @@
       }
     },
     "events": {
+      "meta": {
+        "description": "Gérez les clics, les saisies et le clavier avec on:*, les modificateurs, $event et $el, et les hooks de cycle de vie, le tout en HTML."
+      },
       "handlers": {
         "title": "on:* — Gestionnaires d'événements",
         "text": "Liez n'importe quel événement DOM directement en HTML. Accédez à l'état et aux variables de contexte directement dans l'expression du gestionnaire.",
@@ -450,6 +465,9 @@
       }
     },
     "conditionals": {
+      "meta": {
+        "description": "Affichez, masquez et alternez du contenu avec les directives if, else-if, else, show, hide et switch/case en HTML pur."
+      },
       "ifThenElse": {
         "title": "if / then / else",
         "text": "Affichez des éléments ou des templates de manière conditionnelle selon des expressions.",
@@ -494,6 +512,9 @@
       }
     },
     "loops": {
+      "meta": {
+        "description": "Affichez des listes avec foreach, each et for : variables de boucle, clés, filtrage, tri, boucles imbriquées et états vides."
+      },
       "foreach": {
         "title": "foreach — Itérer sur des tableaux",
         "text": "La directive d'itération principale. Placez foreach=\"item in array\" sur l'élément qui se répète (self-repeating pattern). L'élément et ses enfants sont clonés pour chaque item. each et for sont des alias avec un comportement identique.",
@@ -599,6 +620,9 @@
       }
     },
     "templates": {
+      "meta": {
+        "description": "Réutilisez votre balisage avec des templates, des variables et des slots, et chargez des templates distants à la demande."
+      },
       "basic": {
         "title": "Template de base",
         "text": "Les templates sont des fragments HTML réutilisables qui ne sont jamais rendus directement. Ils sont clonés lorsqu'ils sont référencés par des directives comme then, else, template, loading, error, etc."
@@ -649,6 +673,9 @@
       }
     },
     "dataFetching": {
+      "meta": {
+        "description": "Récupérez et envoyez des données depuis le HTML avec get, post, put, patch et delete, avec états de chargement, d'erreur et vide."
+      },
       "baseUrl": {
         "title": "URL de base",
         "text1": "Définie une fois sur n'importe quel élément ancêtre. Tous les descendants get, post, etc. résolvent les URL relatives par rapport à celle-ci.",
@@ -777,6 +804,9 @@
       }
     },
     "routing": {
+      "meta": {
+        "description": "Créez des applications monopages en HTML : routes, paramètres, gardes, routes imbriquées et basées sur des fichiers, et outlets nommés."
+      },
       "definition": {
         "title": "Définition des routes"
       },
@@ -967,6 +997,9 @@
       }
     },
     "formsValidation": {
+      "meta": {
+        "description": "Envoyez et validez des formulaires de façon déclarative : règles intégrées, messages par règle, contexte $form et validateurs personnalisés."
+      },
       "submission": {
         "title": "Soumission déclarative de formulaire"
       },
@@ -1042,6 +1075,9 @@
       }
     },
     "styling": {
+      "meta": {
+        "description": "Basculez des classes et définissez des styles en ligne ou des propriétés CSS personnalisées à partir de données réactives avec class-* et style-*."
+      },
       "classToggle": {
         "title": "class-* — Basculer les classes",
         "text": "Ajoutez ou supprimez des classes CSS de manière réactive en fonction d'expressions. Utilisez class-{name} pour des toggles individuels ou class-map pour plusieurs classes.",
@@ -1072,6 +1108,9 @@
       }
     },
     "animations": {
+      "meta": {
+        "description": "Animez les éléments à l'entrée et à la sortie, échelonnez les listes et utilisez les view transitions entre routes, avec prise en charge du mouvement réduit."
+      },
       "enterLeave": {
         "title": "animate — Animations d'entrée/sortie",
         "attrsTitle": "Attributs d'animation",
@@ -1131,6 +1170,9 @@
       }
     },
     "dnd": {
+      "meta": {
+        "description": "Rendez des éléments déplaçables, définissez des zones de dépôt et créez des listes triables à sélection multiple avec NoJS Elements."
+      },
       "drag": {
         "title": "drag — Rendre un Élément Déplaçable",
         "preview": "Aperçu",
@@ -1292,6 +1334,9 @@
       }
     },
     "filters": {
+      "meta": {
+        "description": "Formatez textes, nombres, dates et tableaux dans les expressions avec les filtres intégrés de NoJS, chaînez-les ou créez les vôtres."
+      },
       "text": {
         "title": "Filtres de texte"
       },
@@ -1364,6 +1409,9 @@
       }
     },
     "i18n": {
+      "meta": {
+        "description": "Traduisez votre site avec la directive t : fichiers de langue, interpolation, pluriels, détection de la langue du navigateur et solutions de repli."
+      },
       "setup": {
         "title": "Configuration"
       },
@@ -1411,6 +1459,9 @@
       }
     },
     "actionsRefs": {
+      "meta": {
+        "description": "Envoyez des requêtes API depuis n'importe quel élément avec call, émettez des événements avec trigger et accédez aux éléments par nom avec ref."
+      },
       "call": {
         "title": "call — Déclencher des requêtes API depuis n'importe quel élément"
       },
@@ -1481,6 +1532,9 @@
       }
     },
     "customDirectives": {
+      "meta": {
+        "description": "Étendez NoJS avec NoJS.directive() : priorités, libération et nettoyage, Web Components et modèles de composants."
+      },
       "directive": {
         "title": "NoJS.directive()"
       },
@@ -1512,6 +1566,9 @@
       }
     },
     "errorHandling": {
+      "meta": {
+        "description": "Gérez les requêtes en échec et les erreurs d'expression avec des templates d'erreur, des réessais, des error boundaries et un gestionnaire global."
+      },
       "perElement": {
         "title": "Gestion des erreurs par élément"
       },
@@ -1545,6 +1602,9 @@
       }
     },
     "configuration": {
+      "meta": {
+        "description": "Configurez NoJS avec NoJS.config() : URL de base, en-têtes, cache, routeur, stores, intercepteurs, sécurité et options de durcissement."
+      },
       "globalSettings": {
         "title": "Paramètres globaux"
       },
@@ -1644,6 +1704,9 @@
       }
     },
     "plugins": {
+      "meta": {
+        "description": "Écrivez et installez des plugins NoJS avec NoJS.use() : interface de plugin, globales réactives, intercepteurs et consignes de sécurité."
+      },
       "use": {
         "title": "NoJS.use()",
         "text": "Enregistrez un plugin avant ou après NoJS.init(). Si l'application est déjà initialisée, le hook init du plugin s'exécute immédiatement.",
@@ -1753,6 +1816,9 @@
       }
     },
     "headManagement": {
+      "meta": {
+        "description": "Définissez le titre, la meta description, l'URL canonique et le JSON-LD de chaque page avec des attributs HTML."
+      },
       "intro": {
         "text": "No.JS vous permet de contrôler les métadonnées du <head> de manière déclarative depuis n'importe où dans votre markup. Utilisez des éléments cachés avec les attributs page-title, page-description, page-canonical et page-jsonld — ils sont évalués de manière réactive et mettent à jour le head du document automatiquement.",
         "routingTip": "Pour la gestion du head au niveau des routes, vous pouvez aussi utiliser <code>page-title</code> et <code>page-description</code> directement sur les balises <code>&lt;template route=\"...\"&gt;</code>. Voir <a href=\"/docs/routing#route-head-attributes\">Attributs Head des Routes</a>."
@@ -1795,6 +1861,9 @@
       }
     },
     "pagination": {
+      "meta": {
+        "description": "Ajoutez défilement infini, boutons « charger plus », pagination par curseur et chargement différé ou au survol avec des attributs HTML."
+      },
       "quickStart": {
         "title": "Démarrage Rapide",
         "text": "Ajoutez get-trigger et get-insert à n'importe quelle directive get pour activer la pagination. Voici un exemple minimal d'infinite scroll :",
@@ -1902,6 +1971,9 @@
       }
     },
     "directiveCompatibility": {
+      "meta": {
+        "description": "Vérifiez quelles directives NoJS peuvent partager un élément, comment elles se combinent et quelles limites s'appliquent."
+      },
       "overview": {
         "title": "Directive Compatibility",
         "text": "No.JS processes directives by priority order (state 0 > HTTP 1 > computed/watch 2 > ref 5 > structural 10 > rendering/events 20 > validation 30). Most directives compose freely, but certain same-element combinations require awareness of processing order and scope mechanics. This page documents every known interaction.",
@@ -1987,6 +2059,9 @@
       }
     },
     "sse": {
+      "meta": {
+        "description": "Recevez des mises à jour en direct avec la directive sse : événements nommés, modes append et prepend, limites et identifiants."
+      },
       "basicTitle": "Utilisation de base",
       "basicText": "La directive sse ouvre une connexion EventSource vers un endpoint serveur et expose les données reçues comme variable de contexte réactive via l'attribut as. Les payloads JSON sont parsés automatiquement ; les données non-JSON sont stockées comme chaîne de caractères.",
       "text": "Lorsque le serveur envoie des données non-JSON (texte brut, lignes CSV, etc.), la variable as reçoit la chaîne brute.",

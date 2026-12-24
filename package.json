@@ -38,6 +38,8 @@
     "bench:keyed": "jest --runTestsByPath __benchmarks__/keyed-scenarios-bench.test.js --testMatch='**/__benchmarks__/**/*.test.js' --testPathIgnorePatterns='/node_modules/'",
     "bench:ab": "bench/run-ab.sh",
     "prepare": "husky && node scripts/version.mjs install",
+    "docs:build": "node scripts/site-pages.mjs",
+    "docs:check": "node scripts/site-pages.mjs --check",
     "version:sync": "node scripts/version.mjs sync",
     "version:check": "node scripts/version.mjs check"
   },

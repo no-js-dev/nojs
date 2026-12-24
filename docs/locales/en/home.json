@@ -1,5 +1,9 @@
 {
   "home": {
+    "meta": {
+      "title": "NoJS — Build the Web. No JavaScript.",
+      "description": "NoJS is an HTML-first framework for building fast, interactive web applications without writing JavaScript."
+    },
     "hero": {
       "headline1": "Build the Web.",
       "headline2": "Not",

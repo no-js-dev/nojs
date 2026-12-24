@@ -1,12 +1,12 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { resolvePagesPath } = require('../scripts/pages-path.js');
 
-const PORT = 3999;
+const PORT = process.env.PORT || 3999;
 const DOCS = __dirname;
 const PROJECT = path.resolve(DOCS, '..');
 const LOCAL_BUILD = path.join(PROJECT, 'dist/iife/no.js');
-const DOCS_PREFIX = DOCS.endsWith(path.sep) ? DOCS : DOCS + path.sep;
 // NOJS_ELEMENTS_PATH: override to point at a custom nojs-elements.js build (CI, worktrees, standalone clones)
 const LOCAL_ELEMENTS_BUILD = process.env.NOJS_ELEMENTS_PATH || path.resolve(PROJECT, '../NoJS-Elements/dist/iife/nojs-elements.js');
 
@@ -131,13 +131,8 @@ function handleDemoAPI(req, res, url, query) {
 
 const server = http.createServer((req, res) => {
   const fullUrl = req.url || '/';
-  let url = fullUrl.split('?')[0];
-  const queryString = fullUrl.includes('?') ? fullUrl.split('?')[1] : '';
-  const query = {};
-  queryString.split('&').forEach(pair => {
-    const [k, v] = pair.split('=');
-    if (k) query[decodeURIComponent(k)] = decodeURIComponent(v || '');
-  });
+  const url = fullUrl.split('?')[0];
+  const query = Object.fromEntries(new URLSearchParams(fullUrl.split('?')[1] || ''));
 
   // ── Mock API routes for pagination demos ──
   if (url.startsWith('/api/demo/')) {
@@ -163,41 +158,27 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ── SPA fallback: any extensionless path → index.html ──
-  const filePath = path.join(DOCS, url === '/' ? 'index.html' : url);
-  const resolvedPath = !path.extname(url) ? path.join(DOCS, 'index.html') : filePath;
+  // ── Site files: same path rules as GitHub Pages (404.html loads the app) ──
+  const { status, file, location } = resolvePagesPath(DOCS, url);
+  if (location) { res.writeHead(status, { Location: location }); res.end(); return; }
+  if (!file) { res.writeHead(status); res.end(http.STATUS_CODES[status]); return; }
 
-  // Path traversal guard: resolved path must stay within DOCS
-  if (resolvedPath !== DOCS && !resolvedPath.startsWith(DOCS_PREFIX)) {
-    res.writeHead(403);
-    res.end('Forbidden');
+  const ext = path.extname(file);
+  if (status === 200 && isInsideDocs(file)) res.setHeader('Access-Control-Allow-Origin', '*');
+
+  // ── For HTML files: rewrite CDN URL → local path on-the-fly ──
+  if (ext === '.html') {
+    fs.readFile(file, 'utf8', (readErr, html) => {
+      if (readErr) { res.writeHead(500); res.end('Error'); return; }
+      const rewritten = html.replace(CDN_SRC_PATTERN, LOCAL_SCRIPT_REPLACEMENT);
+      res.writeHead(status, { 'Content-Type': 'text/html' });
+      res.end(rewritten);
+    });
     return;
   }
 
-  fs.stat(resolvedPath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.writeHead(404);
-      res.end('Not Found');
-      return;
-    }
-
-    const ext = path.extname(resolvedPath);
-    if (isInsideDocs(resolvedPath)) res.setHeader('Access-Control-Allow-Origin', '*');
-
-    // ── For HTML files: rewrite CDN URL → local path on-the-fly ──
-    if (ext === '.html') {
-      fs.readFile(resolvedPath, 'utf8', (readErr, html) => {
-        if (readErr) { res.writeHead(500); res.end('Error'); return; }
-        const rewritten = html.replace(CDN_SRC_PATTERN, LOCAL_SCRIPT_REPLACEMENT);
-        res.writeHead(200, { 'Content-Type': 'text/html' });
-        res.end(rewritten);
-      });
-      return;
-    }
-
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    fs.createReadStream(resolvedPath).pipe(res);
-  });
+  res.writeHead(status, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
 });
 
 server.listen(PORT, () => {

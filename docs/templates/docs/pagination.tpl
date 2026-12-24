@@ -1,4 +1,6 @@
 <!-- Pagination & Triggers — from pagination docs -->
+<div hidden page-title="$i18n.t('shell.sidebar.pagination') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.pagination.meta.description')"></div>
 
 <style>
 /* ══════════════════════════════════════════════════════════════════

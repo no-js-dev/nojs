@@ -1,4 +1,6 @@
 <!-- Cheatsheet — from cheatsheet.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.directives') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.cheatsheet.meta.description')"></div>
 
 <div class="doc-content">
 

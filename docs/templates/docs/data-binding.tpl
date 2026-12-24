@@ -1,4 +1,6 @@
 <!-- Data Binding — from data-binding.md -->
+<div hidden page-title="$i18n.t('shell.sidebar.dataBinding') + ' — NoJS Docs'"
+     page-description="$i18n.t('docs.dataBinding.meta.description')"></div>
 
 <div class="doc-content">
 

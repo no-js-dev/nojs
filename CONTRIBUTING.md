@@ -256,7 +256,8 @@ This is the most involved type of contribution. A directive touches both repos a
 ### Documentation Only
 
 - [ ] Markdown docs go in `docs/md/`
-- [ ] Template files go in `docs/templates/` (`.tpl` extension)
+- [ ] Template files go in `docs/templates/` (`.tpl` extension). A page template starts with `<div hidden page-title="…" page-description="…"></div>`
+- [ ] Run `npm run docs:build` after changing `docs/index.html`, a template or an `en` locale file, and commit the pages it writes (`docs/<route>.html`, `docs/404.html`, `docs/sitemap.xml`). Never edit those by hand; `npm test` fails when they are stale
 - [ ] i18n: **all 5 locales** must stay in sync — `en` is the source of truth
 - [ ] Preview your changes locally with `npm start` (http://localhost:3999)
 

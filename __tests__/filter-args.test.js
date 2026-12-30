@@ -43,6 +43,10 @@ describe.each(paths)('filter args — %s', (_label, run) => {
     expect(run("items | join:  ' | '  ", createContext({ items }))).toBe('a | b | c');
   });
 
+  test('a quoted fallback keeps its leading zeros', () => {
+    expect(run("code | default:'007'", createContext({ code: null }))).toBe('007');
+  });
+
   describe('with a probe filter', () => {
     beforeAll(() => {
       _filters.__probe = (_v, ...args) => args;
@@ -59,8 +63,9 @@ describe.each(paths)('filter args — %s', (_label, run) => {
       expect(run("x | __probe:' a ', b ,\" c \"", createContext({ x: 0 }))).toEqual([' a ', 'b', ' c ']);
     });
 
-    test('quoted numeric string is still coerced (backward compatible)', () => {
-      expect(run("x | __probe:'20'", createContext({ x: 0 }))).toEqual([20]);
+    test('quoted numbers stay strings next to unquoted numbers', () => {
+      const result = run("x | __probe:'007', 4, \"0\", 2.5, ' 20 '", createContext({ x: 0 }));
+      expect(result).toEqual(['007', 4, '0', 2.5, ' 20 ']);
     });
 
     test('quoted whitespace is not coerced to 0', () => {

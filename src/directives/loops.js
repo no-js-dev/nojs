@@ -495,10 +495,16 @@ const _loopHandler = {
         let remaining = currentClones.length;
         currentClones.forEach((clone) => {
           clone.classList.add(animLeave);
+          let finished = false;
+          let timerId;
           const done = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timerId);
+            clone.removeEventListener("animationend", done);
             clone.classList.remove(animLeave);
             remaining--;
-            if (remaining <= 0) {
+            if (remaining === 0) {
               renderItems();
               // Invoke deferred-render callback if the slot still
               // belongs to the cycle that armed it (identity check
@@ -511,7 +517,7 @@ const _loopHandler = {
           };
           clone.addEventListener("animationend", done, { once: true });
           // || 0: unblocks the next render on the next tick when no CSS animation fires.
-          setTimeout(done, animDuration || 0);
+          timerId = setTimeout(done, animDuration || 0);
         });
       } else if (!tryDeltaAppend()) {
         renderItems();

@@ -55,6 +55,37 @@ describe('Keyless loop delta append optimization', () => {
     return { host, ctx, actualItems };
   }
 
+  describe('animate-leave completion', () => {
+    beforeEach(() => { jest.useFakeTimers(); });
+    afterEach(() => { jest.useRealTimers(); });
+
+    test('fallback timers do not replace rows rendered after animationend', () => {
+      const { host, ctx } = makeForeachContainer(['a', 'b'], {
+        'animate-leave': 'fadeOut', 'animate-duration': '100',
+      });
+      const [first, second] = getManagedClones(host);
+      ctx.$set('items', ['c']);
+      first.dispatchEvent(new Event('animationend'));
+      expect(getManagedClones(host)).toHaveLength(2);
+      second.dispatchEvent(new Event('animationend'));
+      const [replacement] = getManagedClones(host);
+      expect(replacement).not.toBe(first);
+      jest.advanceTimersByTime(100);
+      expect(getManagedClones(host)[0]).toBe(replacement);
+    });
+
+    test('a late animationend cannot render again after the fallback', () => {
+      const { host, ctx } = makeForeachContainer(['a'], { 'animate-leave': 'fadeOut' });
+      const [original] = getManagedClones(host);
+      ctx.$set('items', ['b']);
+      jest.advanceTimersByTime(0);
+      const [replacement] = getManagedClones(host);
+      expect(replacement).not.toBe(original);
+      original.dispatchEvent(new Event('animationend'));
+      expect(getManagedClones(host)[0]).toBe(replacement);
+    });
+  });
+
   describe('append-only (add items to end of list)', () => {
     test('appends new items without rebuilding existing DOM nodes', () => {
       const { host, ctx, actualItems } = makeForeachContainer([{ id: 1, name: 'A' }, { id: 2, name: 'B' }]);

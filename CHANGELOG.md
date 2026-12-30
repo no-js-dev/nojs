@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Filters: quoted arguments stay strings, so `default:'007'` keeps its leading zeros. Use an unquoted number to pass a numeric argument ([#415](https://github.com/no-js-dev/nojs/issues/415))
 - no-js.dev: every page answers 200 at its own URL (`/faq`, `/docs/loops`) instead of 404. `npm run docs:build` (`scripts/site-pages.mjs`) renders each template with core and writes one HTML file per route with its own title, description, canonical link, Open Graph and Twitter tags, and the page's text for clients that run no JavaScript; `docs/404.html` and `docs/sitemap.xml` come from the same script. `npm run docs:check` fails when a file is stale and runs with `npm test`. Unknown paths still answer 404 ([#455](https://github.com/no-js-dev/nojs/issues/455))
 - no-js.dev: the title, description and canonical link follow in-app navigation and the chosen language; the Open Graph image URL is absolute; the 404 page has the language selector
 - `docs/dev-server.js` and `test-server.js` resolve docs URLs as GitHub Pages does, so an unknown page answers 404 (it answered 200 with the home page's file). `docs/dev-server.js` accepts a `PORT`. Both refuse paths with a segment that starts with a dot, never follow a symbolic link out of the folder they serve, and answer 404 or 400 to a path the file system rejects; `test-server.js` serves only `e2e/`, `dist/` and the docs site

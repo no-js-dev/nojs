@@ -2139,9 +2139,9 @@ function _parseFilterArgs(str) {
     args.push(current.trim());
     quotedArgs.push(false);
   }
-  // Try to parse numbers (a whitespace-only quoted arg stays a string)
+  // Only unquoted arguments are numeric literals. Preserve e.g. '007' as written.
   return args.map((a, i) => {
-    if (quotedArgs[i] && !a.trim()) return a;
+    if (quotedArgs[i]) return a;
     const n = Number(a);
     return isNaN(n) ? a : n;
   });

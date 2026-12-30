@@ -165,12 +165,12 @@ registerDirective("bind-*", {
     const ctx = findContext(el);
 
     // Two-way binding for value
-    if (
+    const isValueControl =
       attrName === "value" &&
       (el.tagName === "INPUT" ||
         el.tagName === "TEXTAREA" ||
-        el.tagName === "SELECT")
-    ) {
+        el.tagName === "SELECT");
+    if (isValueControl) {
       const inputHandler = () => {
         let val;
         if (el.type === "number") {
@@ -226,10 +226,42 @@ registerDirective("bind-*", {
         str = String(_sanitizeAttrValue(attrName, val));
       }
       if (str === null) lastRaw = undefined;
+      if (isValueControl) {
+        const next = str != null ? str : "";
+        if (str === last && el.getAttribute(attrName) === str && el.value === next) return;
+        last = str;
+        if (str != null) el.setAttribute(attrName, str);
+        else el.removeAttribute(attrName);
+        const skipProp =
+          el.tagName !== "SELECT" &&
+          document.activeElement === el &&
+          (el.type === "number" || el.type === "range") &&
+          val != null &&
+          !isNaN(el.valueAsNumber) &&
+          el.valueAsNumber === Number(val);
+        if (!skipProp && el.value !== next) {
+          el.value = next;
+        }
+        return;
+      }
       if (str === last && el.getAttribute(attrName) === str) return;
       last = str;
       if (str != null) el.setAttribute(attrName, str);
       else el.removeAttribute(attrName);
+    }
+    if (isValueControl && el.tagName === "SELECT" && typeof MutationObserver !== "undefined") {
+      const syncSelect = () => {
+        const next = last != null ? last : "";
+        if (el.value !== next) el.value = next;
+      };
+      const observer = new MutationObserver(syncSelect);
+      observer.observe(el, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["value"],
+      });
+      _onDispose(() => observer.disconnect());
     }
     _watchExpr(expr, ctx, update);
     update();
